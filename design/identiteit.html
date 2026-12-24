@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Identiteit · Ontwerp · Partij</title>
+<meta name="description" content="Naam, beeldmerk en kleuren van de partij: hoe je ze kiest en wat ze moeten kunnen.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../css/site.css?v=670009a6">
+<link rel="stylesheet" href="design.css?v=d704aa5a">
+</head>
+<body class="ontwerp" data-pagina="vrij">
+<main id="inhoud">
+<div class="band hero o-hero"><div class="wrap">
+  <p class="boven">Identiteit</p>
+  <h1>Een naam en een merk die je kan dragen</h1>
+  <p class="lead">Wie je partij is, in één woord en één teken. Deze pagina helpt kiezen, en houdt vast wat gekozen is en waarom.</p>
+</div></div>
+
+<div class="band"><div class="wrap o-smal">
+  <section class="o-veld"><h2>De naam</h2>
+    <p>Op het stembiljet staat een letterwoord van ten hoogste 18 tekens. De naam op de site mag langer, zolang je hem kan uitspreken en onthouden.</p>
+    <dl class="o-paren">
+      <dt>Naam</dt><dd>{{De naam of werktitel van de partij}}</dd>
+      <dt>Letterwoord</dt><dd>{{Het letterwoord op het stembiljet, ten hoogste 18 tekens}}</dd>
+      <dt>Waarom deze naam</dt><dd>{{Wat de naam zegt over wie je bent}}</dd>
+    </dl>
+    <p class="klein">Zet de gekozen naam in <code>PARTIJ.naam</code> en <code>PARTIJ.letterwoord</code> in config.js. Kijk na of geen andere partij hem al gebruikt.</p>
+  </section>
+
+  <section class="o-veld"><h2>Het beeldmerk</h2>
+    <p>Een merk werkt klein (in de kop, als icoon in een tabblad) en groot (op een affiche). Het moet ook in één kleur kunnen.</p>
+    <ul class="o-lijst">
+      <li><b>Klein leesbaar:</b> herkenbaar op 30 pixels, de maat van het merk in de kop.</li>
+      <li><b>In één kleur:</b> op wit, op de kleurovergang, in zwart-wit gedrukt.</li>
+      <li><b>Zonder uitleg:</b> wie het voor het eerst ziet, hoeft geen legende.</li>
+      <li><b>Van jou:</b> geen teken dat al bij een andere partij of beweging hoort.</li>
+    </ul>
+    <dl class="o-paren">
+      <dt>Het merk</dt><dd>{{Een beschrijving van het gekozen beeldmerk}}</dd>
+      <dt>Waarom dit merk</dt><dd>{{Wat het merk uitdrukt}}</dd>
+      <dt>Stand</dt><dd>{{Voorlopig of definitief, en wie het koos}}</dd>
+    </dl>
+    <p class="klein">Zolang er geen merk is, toont de site de letter uit <code>PARTIJ.initiaal</code>. Een merk zet je als SVG in img/ en verwijs je in <code>PARTIJ.logo</code>.</p>
+  </section>
+
+  <section class="o-veld"><h2>De kleuren</h2>
+    <p>Drie kleuren volstaan: een hoofdkleur, een tweede kleur die er samen een overgang mee vormt, en een accent dat aandacht vraagt. Zie de <a href="stijl.html">stijl</a> voor hun taak.</p>
+    <dl class="o-paren">
+      <dt>Hoofdkleur</dt><dd>{{Kleur en waarom, bv. een diep blauw: vertrouwen}}</dd>
+      <dt>Tweede kleur</dt><dd>{{Kleur en waarom}}</dd>
+      <dt>Accent</dt><dd>{{Kleur en waarom}}</dd>
+    </dl>
+    <p class="klein">Kijk het contrast na: witte tekst op de hoofdkleur, en het accent als knop, minstens 4,5 tegen 1.</p>
+  </section>
+</div></div>
+</main>
+<script src="../config.js?v=1d64ac7d"></script>
+<script src="../js/basis.js?v=c935b8fc"></script>
+<script src="../js/iconen.js?v=30abbdbf"></script>
+<script src="inhoud.js?v=0c43f8ac"></script>
+<script src="../js/beweging.js?v=19c8bc8d"></script>
+<script src="ontwerp.js?v=5175c0fa"></script>
+<script src="../js/invullen.js?v=203e7076"></script>
+</body>
+</html>

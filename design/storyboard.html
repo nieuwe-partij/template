@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Storyboard · Ontwerp · Partij</title>
+<meta name="description" content="Storyboard voor een video van ongeveer twee minuten: per shot de ondertitel, het beeld, de camera en het geluid.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../css/site.css?v=670009a6">
+<link rel="stylesheet" href="design.css?v=d704aa5a">
+</head>
+<body class="ontwerp" data-pagina="vrij">
+<main id="inhoud">
+<div class="band hero o-hero"><div class="wrap">
+  <p class="boven">In beeld</p>
+  <h1>{{De titel van de video}}</h1>
+  <p class="lead">{{Waar de video over gaat en voor wie, in één zin}}</p>
+</div></div>
+
+<div class="band"><div class="wrap o-smal">
+  <section class="o-veld"><h2>Zo werkt een storyboard</h2>
+    <ul class="o-lijst">
+      <li><b>Eén zin per shot.</b> De ondertitel is wat de kijker leest; hij moet ook zonder geluid werken.</li>
+      <li><b>Een beeld dat de zin draagt,</b> niet herhaalt. Wat je ziet, vult aan wat je leest.</li>
+      <li><b>Rust zoals op de site:</b> weinig snelle sneden, een begin en een einde die naar elkaar verwijzen.</li>
+      <li><b>Echte mensen alleen met hun toestemming.</b> Beelden van anderen alleen met een licentie, en met bronvermelding.</li>
+    </ul>
+  </section>
+
+  <section class="o-veld"><h2>De shots</h2>
+    <p class="klein">Pas de shots aan in het blok <code>SHOTS</code> onderaan deze pagina. Een video van twee minuten telt meestal tien tot veertien shots.</p>
+    <ol class="o-deuren" id="shots"></ol>
+  </section>
+
+  <section class="o-veld"><h2>Geluid en ondertitels</h2>
+    <dl class="o-paren">
+      <dt>Muziek</dt><dd>{{Welke muziek, en met welke licentie}}</dd>
+      <dt>Stem</dt><dd>{{Een vertelstem of geen; wie spreekt}}</dd>
+      <dt>Ondertitels</dt><dd>{{Waar het ondertitelbestand (.vtt) staat}}</dd>
+    </dl>
+  </section>
+</div></div>
+</main>
+<script src="../config.js?v=1d64ac7d"></script>
+<script src="../js/basis.js?v=c935b8fc"></script>
+<script src="../js/iconen.js?v=30abbdbf"></script>
+<script src="inhoud.js?v=0c43f8ac"></script>
+<script src="../js/beweging.js?v=19c8bc8d"></script>
+<script src="ontwerp.js?v=5175c0fa"></script>
+<script>
+/* De shots: { tekst (ondertitel), beeld, camera, geluid, duur in seconden }. */
+const SHOTS = [
+  { tekst: '{{Openingszin: waar het begint}}', beeld: '{{Wat je ziet}}', camera: '{{Totaalbeeld, langzaam}}', geluid: '{{Rustige muziek begint}}', duur: 8 },
+  { tekst: '{{Wat er wringt}}', beeld: '{{Wat je ziet}}', camera: '{{Camera}}', geluid: '{{Geluid}}', duur: 8 },
+  { tekst: '{{De vraag die de kijker zich stelt}}', beeld: '{{Wat je ziet}}', camera: '{{Camera}}', geluid: '{{Geluid}}', duur: 8 },
+  { tekst: '{{Wat je anders wil}}', beeld: '{{Wat je ziet}}', camera: '{{Camera}}', geluid: '{{Geluid}}', duur: 8 },
+  { tekst: '{{De oproep om je partij op het stembiljet te helpen}}', beeld: '{{Wat je ziet}}', camera: '{{Camera}}', geluid: '{{Geluid}}', duur: 8 },
+  { tekst: '{{Slotzin, die terugverwijst naar de opening}}', beeld: '{{Wat je ziet}}', camera: '{{Camera}}', geluid: '{{Muziek sterft weg}}', duur: 8 }
+];
+const mmss = s => Math.floor(s / 60) + ':' + String(Math.floor(s % 60)).padStart(2, '0');
+let tijd = 0;
+document.getElementById('shots').innerHTML = SHOTS.map((s, i) => { const van = tijd; tijd += s.duur;
+  return `<li><div><span class="o-nr">${nr(i)} · ${mmss(van)}</span>
+    <span><b>${esc(s.tekst)}</b><span>Beeld: ${esc(s.beeld)} · Camera: ${esc(s.camera)} · Geluid: ${esc(s.geluid)}</span></span></div></li>`; }).join('');
+</script>
+<script src="../js/invullen.js?v=203e7076"></script>
+</body>
+</html>

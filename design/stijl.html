@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Stijl · Ontwerp · Partij</title>
+<meta name="description" content="De stijl: wat van jou wordt, wat blijft werken, en typografie, kleur, lijnen, ritme en beweging.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../css/site.css?v=670009a6">
+<link rel="stylesheet" href="design.css?v=d704aa5a">
+</head>
+<body class="ontwerp" data-pagina="vrij">
+<main id="inhoud">
+<div class="band hero o-hero"><div class="wrap">
+  <p class="boven">Stijl</p>
+  <h1>Herkenbaar, en rustig</h1>
+  <p class="lead">Een neutrale standaard om mee te beginnen: één lettertype, een rustige kleurovergang en een warm accent. Maak er je eigen identiteit van, en gebruik ze met rust, weinig gewicht en veel ruimte.</p>
+</div></div>
+
+<div class="band"><div class="wrap o-smal">
+  <section class="o-veld"><h2>Wat van jou wordt, wat blijft werken</h2>
+    <div class="o-tweeluik">
+      <div><h3>Wat van jou wordt</h3>
+        <ul class="o-lijst">
+          <li>De kleurovergang van {{hoofdkleur}} naar {{tweede kleur}}, voor de hero en voor wat gekozen is: <code>kleur</code> en <code>blauw</code> in config.js.</li>
+          <li>{{Het accent}} voor de hoofdknop en wat aandacht vraagt: <code>accent</code> in config.js.</li>
+          <li>{{Lettertype voor titels}} en Inter voor tekst: <code>--kopletter</code> in css/site.css, en het lettertype in de &lt;head&gt; van elke pagina.</li>
+          <li>{{Het beeldmerk}}: <code>logo</code> in config.js. Zie <a href="identiteit.html">Identiteit</a>.</li>
+        </ul>
+      </div>
+      <div><h3>Wat blijft werken</h3>
+        <ul class="o-lijst">
+          <li>Elke regel heeft een deur: waarom ze geldt, waar ze leeft, wat ze kost.</li>
+          <li>Principes en gedragingen apart: de regel, en wat ze doet op een scherm.</li>
+          <li>Lichte titels, haarlijnen in plaats van dikke randen.</li>
+          <li>Een vaste inhoudskolom en genummerde rijen.</li>
+          <li>Wat verschijnt, komt zacht.</li>
+        </ul>
+      </div>
+    </div>
+    <p class="klein">Neem de werking over, niet de vorm van een ander: een identiteit die je leent, voelt geleend.</p>
+  </section>
+
+  <section class="o-veld"><h2>Waarom</h2>
+    <p>De site werkt en is eerlijk: fictief heet fictief, maturiteit staat erbij, wat niet bestaat wordt niet beloofd. Dat is de basis van vertrouwen. Plezierig was ze nog niet helemaal: te veel kaders, kleur en gewicht die tegelijk aandacht vroegen.</p>
+    <p class="klein">Die lezing volgt twee brillen: bruikbare interfacepatronen, zoals Vitaly Friedman ze verzamelt in <i>Smart Interface Design Patterns</i>, en emotioneel ontwerp, zoals Aarron Walter het beschrijft in <i>Designing for Emotion</i>: functioneel, betrouwbaar, bruikbaar, plezierig. Het is een lezing van hun werk, niet hun oordeel.</p>
+  </section>
+
+  <section class="o-veld"><h2>Typografie</h2>
+    <p>Eén letter voor titels, één voor tekst, een stap lichter dan je zou verwachten. Titels spreken, ze roepen niet.</p>
+    <div class="o-type">
+      <p><small>Titel · --kopletter 700</small><span class="t1">{{De kernboodschap van de partij}}</span></p>
+      <p><small>Tussentitel · --kopletter 600</small><span class="t2">Vanuit welke principes handelen we?</span></p>
+      <p><small>Tekst · Inter 400, 15,5 op 1,65</small>Een zin in lopende tekst, rustig en leesbaar.</p>
+      <p><small>Bovenschrift · --kopletter 600, 12, in de hoofdkleur, met het accent als punt</small><span class="boven">Principes</span></p>
+    </div>
+  </section>
+
+  <section class="o-veld"><h2>Kleur</h2>
+    <p>Elke kleur heeft een taak: de hoofdkleur en de tweede kleur voor wat gekozen of aanklikbaar is, het accent voor de hoofdknop en wat aandacht vraagt, grijs voor wat ordent.</p>
+    <div class="o-stalen">
+      <div class="o-staal"><i style="background:var(--blend)"></i><b>Kleurovergang</b><span>--blend</span></div>
+      <div class="o-staal"><i style="background:var(--kleur)"></i><b>Hoofdkleur</b><span>--kleur</span></div>
+      <div class="o-staal"><i style="background:var(--blauw)"></i><b>Tweede kleur</b><span>--blauw</span></div>
+      <div class="o-staal"><i style="background:var(--accent)"></i><b>Accent</b><span>--accent</span></div>
+      <div class="o-staal"><i style="background:var(--bg)"></i><b>Papier</b><span>--bg</span></div>
+      <div class="o-staal"><i style="background:var(--mute)"></i><b>Grijs</b><span>--mute</span></div>
+    </div>
+  </section>
+
+  <section class="o-veld"><h2>Lijnen en vlakken</h2>
+    <ul class="o-lijst">
+      <li><b>Een haarlijn:</b> 1 pixel in plaats van 1,5. Ze scheidt, ze omkadert niet.</li>
+      <li><b>Een kaart voor wat je kunt doen:</b> wit, een hoek van 14 pixels, geen schaduw.</li>
+      <li><b>Een zacht vlak</b> voor wat je bekijkt, zoals een staal of de kop van een deur.</li>
+      <li><b>Geen kader rond leestekst.</b> Witruimte doet dat werk.</li>
+    </ul>
+  </section>
+
+  <section class="o-veld"><h2>Ritme</h2>
+    <p>Witruimte in één reeks: 8, 13, 21, 34, 55, 89. Wat samenhoort, staat dichter bij elkaar. In de code: <code>--s1</code> tot <code>--s6</code>, en <code>--piek</code> van 144 voor wat binnenpiept. Het portaal houdt zijn inhoud in een vaste kolom van 184 pixels.</p>
+  </section>
+
+  <section class="o-veld"><h2>Beweging</h2>
+    <p>Wat verschijnt, komt zacht, over 900 milliseconden, alleen in doorzichtigheid. Niets verschuift onder het oog. Wie op zijn toestel minder beweging vraagt, krijgt geen beweging.</p>
+    <p>Het tempo is dat van een rustige ademhaling: uitademen duurt langer dan inademen, en niets begint of stopt abrupt. Een tip ademt een volle teug, 2 seconden in en 3 uit. Een link een halve: je reactie voelt meteen, het loslaten gaat traag. In de code: <code>--inademen</code>, <code>--uitademen</code> en de curve <code>--adem</code>.</p>
+    <p>Ook scrollen ademt. Een link binnen de pagina springt niet: ze neemt je mee, alsof iemand naast je zit en zegt "je wil dat zien? laten we er even heen gaan". Het is een rit zoals met een lift of een trein: zacht optrekken in een inademing, rijden aan een rustige kruissnelheid, en remmen in een uitademing. Een korte rit haalt die kruissnelheid niet: ze trekt even op, piekt lager en komt sneller tot rust. In de code: <code>--kruis</code>, in schermhoogtes per seconde. Onderweg kleurt de inhoudskolom mee met de sectie die je passeert, zodat je oppikt waar je langs komt. Wie zelf scrolt, neemt het over.</p>
+  </section>
+
+  <section class="o-veld"><h2>Het slot van een pagina</h2>
+    <p>Een pagina wordt naar het einde toe donkerder: eerst een donkere slotband met ten hoogste drie wegen verder, dan een nog donkerdere voet. Je voelt dat het einde eraan komt, zonder dat iemand het zegt. Links op donker zijn wit en onderstreept, met een pijltje.</p>
+    <p class="klein">Zie de gedraging <a href="deur.html#gedraging/afronden">Afronden</a> en de component <a href="deur.html#component/slot">Slot</a>.</p>
+  </section>
+
+</div></div>
+</main>
+<script src="../config.js?v=1d64ac7d"></script>
+<script src="../js/basis.js?v=c935b8fc"></script>
+<script src="../js/iconen.js?v=30abbdbf"></script>
+<script src="inhoud.js?v=0c43f8ac"></script>
+<script src="../js/beweging.js?v=19c8bc8d"></script>
+<script src="ontwerp.js?v=5175c0fa"></script>
+<script src="../js/invullen.js?v=203e7076"></script>
+</body>
+</html>

@@ -1,45 +1,66 @@
 /*
- * config.js: alles wat je aanpast om deze site voor je eigen partij te gebruiken.
- * De pagina (index.html) leest enkel deze waarden; je hoeft de HTML niet te doorzoeken.
+ * config.js: de identiteit van de partij en de eerlijke stand van zaken.
+ *
+ * Alles tussen {{ en }} vul je zelf in: tussen de haakjes staat wat er verwacht wordt.
+ * Zolang een {{…}} op de site staat, toont de site hem gemarkeerd, zodat je ziet wat nog open is.
+ * Waarden zonder {{…}} (kleuren, null, true/false) werken meteen; pas ze aan wanneer je wil.
+ *
+ * Inhoud staat in config/:
+ *   config/onthaal.js       de voordeur: waarom, waarden, perspectief, aanpak, wie we zijn, meedoen
+ *   config/principes.js     de principes (ethisch kompas)
+ *   config/programma.js     de programmapunten, hun verdieping en de spanningen
+ *   config/subpaginas.js    de vijf subpagina's: visie, thema's, hoe het verdergaat, hoe we werken, wie we zijn
+ *   config/verkiezingen.js  drempels, vereisten, deadlines, tellingen (wettelijke regels, met bron)
+ *   config/bronnen.js       officiële bronnen met raadplegingsdatum
+ *   config/sloten.js        de donkere afsluiting van elke pagina
+ *
+ * Verzin hier niets: zet enkel wat werkelijk zo is.
  */
-const PARTIJ={
-  naam:'Nieuwe Partij',        // naam of werktitel, verschijnt overal op de site
-  initiaal:'N',                // letter in het logo
-  kleur:'#2338c9',             // hoofdkleur
-  accent:'#ff5a3c',            // accentkleur (knoppen, drempel gehaald)
-  contact:'info@voorbeeld.be'  // contactadres in de footer
+const PARTIJ = {
+  naam: '{{Naam of werktitel van de partij}}',
+  letterwoord: null,                // max. 18 tekens op het stembiljet; null zolang niet gekozen
+  initiaal: 'P',                    // letter in het logo zolang er geen logo is
+  logo: null,                       // pad naar een SVG of PNG, bv. 'img/logo.svg'; null = initiaal
+  /* Kleuren: een neutrale standaard. Zie design/stijl.html voor wat elke kleur betekent. */
+  kleur: '#2e4057',                 // hoofdkleur: koppen, vlakken, de blend
+  blauw: '#3f72af',                 // tweede kleur: samen met de hoofdkleur de blend
+  accent: '#d9822b',                // accent: wat aandacht vraagt, een gehaalde drempel
+  contact: null,                    // e-mailadres, bv. 'info@voorbeeld.be'; null = nog niet beschikbaar
+  status: 'in oprichting',          // werkelijke juridische status
+  motto: '{{Het motto van de partij, in één zin}}',
+  beschrijving: '{{Wie je partij is en wat ze wil, in één of twee zinnen: dit tonen zoekmachines}}',
+  laatsteActualisatie: '{{JJJJ-MM-DD: de datum waarop je de inhoud het laatst nakeek}}'
 };
 
-/* ---------- Wettelijke drempels (FOD Binnenlandse Zaken, verkiezingen 2024) ---------- */
-const KK={
-  ANT:{n:'Antwerpen',kamer:500,vlaams:500},OVL:{n:'Oost-Vlaanderen',kamer:500,vlaams:500},
-  WVL:{n:'West-Vlaanderen',kamer:500,vlaams:500},VBR:{n:'Vlaams-Brabant',kamer:500,vlaams:500},
-  LIM:{n:'Limburg',kamer:400,vlaams:400},BRU:{n:'Brussel-Hoofdstad',kamer:500,vlaams:null},
-  HEN:{n:'Henegouwen',kamer:500,vlaams:null},LUI:{n:'Luik',kamer:500,vlaams:null},
-  NAM:{n:'Namen',kamer:400,vlaams:null},WBR:{n:'Waals-Brabant',kamer:200,vlaams:null},
-  LUX:{n:'Luxemburg',kamer:200,vlaams:null}};
-/* Voorbeeldcijfers: vervang door echte tellingen (databank of Martine). */
-const VOORBEELD={ANT:212,OVL:388,WVL:131,VBR:507,LIM:96,BRU:174,HEN:22,LUI:41,NAM:18,WBR:63,LUX:9};
-/* Officiële Martine-links per kieskring, in te vullen zodra de lijsten aangemaakt zijn. */
-const MARTINE={};
+/*
+ * Wat er technisch klaar is. Zolang `backend` null is, verzamelt de site
+ * geen persoonsgegevens: formulieren draaien in demonstratiemodus.
+ */
+const TECHNIEK = {
+  backend: null,           // URL van een API met privacyverklaring en rechtsgrond, of null
+  privacyverklaring: null, // URL, of null
+  broncode: '{{URL van de broncode, bv. https://github.com/jouw-partij/jouw-partij.github.io}}',
+  licentie: 'LICENSE.md',
+  sjabloon: 'https://github.com/nieuwe-partij/template',
+  bewerken: true           // klik op een tekst om ze aan te passen; zet op false wanneer je site live gaat
+};
 
-const CHECK=[
- {g:'Partij en lijst',items:[
-  ['naam','Naam en letterwoord vastleggen','Het letterwoord boven de lijst telt maximaal 18 tekens.'],
-  ['vzw','Juridische structuur oprichten','Een vzw of feitelijke vereniging. Niet verplicht om op te komen, wel nodig voor rekeningen, giften en later partijfinanciering.'],
-  ['martine','Lijsten aanmaken in Martine','De onlinetoepassing van FOD Binnenlandse Zaken. Zonder lijst in Martine geen digitale handtekeningen.'],
-  ['indieners','Drie kandidaten aanduiden die de lijst indienen','Hun namen staan in de bewilliging.']]},
- {g:'Kandidaten per kieskring (Kamer)',items:[
-  ['min','Minstens 1 titularis en 6 opvolgers','Maximum titularissen verschilt: van 4 (Luxemburg) tot 24 (Antwerpen).'],
-  ['opv','Opvolgers: hoogstens de helft van de titularissen plus één','Naar boven afgerond, en altijd minstens 6. Niemand staat tegelijk als titularis en opvolger.'],
-  ['gender','Gendervoorwaarden','De eerste twee kandidaten zijn niet van hetzelfde geslacht; titularissen en opvolgers zijn elk evenwichtig verdeeld.'],
-  ['voorw','Kandidaten voldoen aan de verkiesbaarheid','Belg, in België wonend, minstens 18 jaar. Niemand staat op dezelfde dag op twee lijsten voor verschillende parlementen.']]},
- {g:'Handtekeningen',items:[
-  ['drempel','Drempel halen in elke kieskring waar we opkomen','Kamer: 500 in Antwerpen, Oost- en West-Vlaanderen, Vlaams-Brabant, Brussel, Henegouwen en Luik; 400 in Limburg en Namen; 200 in Waals-Brabant en Luxemburg.'],
-  ['alt','Of: steun van drie uittredende Kamerleden','Een alternatief voor de kiezershandtekeningen. Voor het Vlaams Parlement volstaan twee uittredende leden.'],
-  ['kiezer','Elke ondertekenaar is kiezer in die kieskring','Kandidaten mogen mee tekenen en tellen mee.'],
-  ['papier','Papieren handtekeningen laten controleren','Het gemeentebestuur kijkt ze na; daarna worden ze aan de lijst in Martine toegevoegd.']]},
- {g:'Indienen en daarna',items:[
-  ['deadline','Indienen tegen de 56e dag voor de verkiezingen','In 2024 was dat zaterdag 13 april, 12 uur (online). Op papier bij het kieskringhoofdbureau.'],
-  ['nummer','Lijstnummer en volgorde opvolgen','Nieuwe partijen krijgen hun nummer bij loting.'],
-  ['uitgaven','Verkiezingsuitgaven aangeven','Binnen 45 dagen na de verkiezingen; giften vanaf 125 euro registreren.']]}];
+/*
+ * Zelfreflectie: wat je wil, wat er al is, en wat nog niet.
+ * Elk item: [tekst, status, link?] met status 'gedaan' | 'bezig' | 'open'; `link` is optioneel.
+ */
+const TRANSPARANTIE = [
+  { id: 'intenties', titel: 'Onze intenties', items: [
+    ['{{Bij welke verkiezingen je wil opkomen, en waar}}', 'open'],
+    ['{{Waar je programma om draait, in één zin}}', 'bezig']]},
+  { id: 'gerealiseerd', titel: 'Wat er vandaag al is', items: [
+    ['{{Iets dat al klaar is, bv. je principes}}', 'gedaan'],
+    ['Deze website, als open broncode.', 'gedaan']]},
+  { id: 'open-vragen', titel: 'Wat nog openstaat', items: [
+    ['Definitieve naam en letterwoord.', 'open'],
+    ['Juridische structuur en statuten.', 'open'],
+    ['Kandidaten en lijsttrekkers per kieskring.', 'open']]},
+  { id: 'beperkingen', titel: 'Wat deze website nog niet kan', items: [
+    ['Er is geen backend: formulieren verzamelen niets en tellen niets.', 'open'],
+    ['Er zijn nog geen geverifieerde handtekeningen om te tonen.', 'open']]}
+];

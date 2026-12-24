@@ -1,0 +1,779 @@
+/* Eén visuele basis voor de site en het ontwerpportaal.
+   Kleuren --kleur, --blauw en --accent komen uit config.js (gezet door pasIdentiteitToe in js/basis.js).
+   Een neutrale standaard: pas kleuren en letters aan in config.js en hieronder (--kopletter). Zie design/stijl.html. */
+:root{
+  /* Altijd licht: het zachte papier en de warme tinten zijn de identiteit. Een donkere systeemstand verandert de
+     site niet; wie meer contrast nodig heeft, kiest Hoog contrast achter het oogje (zie de les Licht is wie we zijn).
+     De light-dark()-waarden hieronder lezen daardoor altijd hun lichte kant. */
+  color-scheme:light;
+  /* Maten staan in rem: zo volgt de hele site één grondmaat (zie Weergave, hieronder). Breekpunten meten de
+     pagina zelf (container pagina) en staan ook in rem, zodat een kleinere grondmaat ook een andere opbouw geeft. */
+  --kleur:#2e4057;--blauw:#3f72af;--accent:#d9822b;--lab:#2e4057;
+  /* Lettertype van titels en koppen; de leestekst is Inter. Een ander lettertype: laad het in de <head> van elke pagina. */
+  --kopletter:Inter,system-ui,sans-serif;
+  --blend:linear-gradient(125deg,var(--kleur) 10%,color-mix(in srgb,var(--blauw),#0b2a40 22%) 95%);
+  --labblend:linear-gradient(125deg,color-mix(in srgb,var(--blauw),#0b2a40 12%) 0%,var(--lab) 90%);
+  --bg:light-dark(#fbfbfa,#11161c);--ink:light-dark(#1c232b,#edf0f3);--mute:light-dark(#56606b,#aab3bd);
+  --zacht:light-dark(#f1f2f4,#171d24);--kaart:light-dark(#ffffff,#1b222a);--lijn:light-dark(#dcdfe4,#2c343d);
+  --kleur-tekst:light-dark(var(--kleur),#a9bdd6);--lab-tekst:light-dark(var(--lab),#9cc8ec);--blauw-tekst:light-dark(#1f6a9e,#8cc4ee);
+  --accent-tekst:light-dark(#b4532a,#f3a37c);--r:1rem;
+  /* Ritme naar Fibonacci: icoon-label, verwant, blok, kaart, sectie. */
+  --s1:0.5rem;--s2:0.8125rem;--s3:1.3125rem;--s4:2.125rem;--s5:3.4375rem;--s6:5.5625rem;
+  /* Schermritme: zoveel van de volgende sectie piept onder de hero binnen (55 + 89, de titel en een begin) (zie design/hefbomen.html). */
+  --piek:9rem;
+  /* Het ademtempo: uitademen duurt langer dan inademen (2 : 3). Gebruikt door overgangen. */
+  --adem:cubic-bezier(.45,0,.55,1);--inademen:2s;--uitademen:3s;
+  /* --kruis: de kruissnelheid van het glijden, in schermhoogtes per seconde (js/beweging.js). */
+  --kruis:1.4;
+  /* Een rustige teug, in dezelfde verhouding (2 : 3): wanneer inhoud wisselt, ademt de oude uit en de nieuwe in. */
+  --teug-in:1s;--teug-uit:1.5s;--teug-vlug:.6s;--verschijn:.9s}
+*{box-sizing:border-box;min-width:0}
+html{font-size:100%}
+/* Minder beweging: wie het in zijn systeem vraagt, ziet niets schuiven, vervagen of glijden (js/beweging.js springt dan meteen). */
+@media(prefers-reduced-motion:reduce){*,*::before,*::after,details::details-content{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+body{container:pagina / inline-size}
+/* Ankers landen onder de kop, en onder de subnavigatie wanneer de pagina er een heeft (die blijft hangen). */
+/* --sub-actief: de hoogte van de subnavigatie, alleen op een pagina die er een heeft. */
+/* --kop: de hoogte van de kop, één keer. app.js meet de echte hoogte; dit is de waarde tot dan (gewone grootte). */
+html{--kop:4.375rem;--sub-actief:0px;scroll-padding-top:calc(var(--kop) + var(--sub-actief) + var(--s2))}
+html:has(.view.aan>.sub){--sub-actief:var(--subnav,3.3125rem)}
+/* Typografie: een stap kleiner, dichter bij de maat van een gesprek; titels lichter en meegroeiend met het venster.
+   Eerst beproefd in design/ (zie design/stijl.html). */
+body{margin:0;background:var(--bg);color:var(--ink);font:0.9688rem/1.65 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:var(--kopletter);line-height:1.08;margin:0 0 .45em;letter-spacing:-.01em}
+h1{font-size:clamp(2rem,3.6vw,2.875rem);font-weight:700}h2{font-size:clamp(1.375rem,2.2vw,1.75rem);font-weight:600;line-height:1.12}h3{font-size:1.1875rem;font-weight:600;line-height:1.25}
+p{margin:0 0 var(--s2);max-width:68ch}a{color:inherit}
+img,svg{max-width:100%}
+.ic{width:1.375rem;height:1.375rem;flex:none}
+.band{padding-block:clamp(var(--s5),6vw,var(--s6));padding-inline:max(5vw,1rem);position:relative}
+.wrap{max-width:77.5rem;margin:0 auto;position:relative}
+.zacht{background:var(--zacht)}
+.klein{font-size:0.875rem;color:var(--mute)}
+.lead{font-size:clamp(1rem,1.25vw,1.125rem)}
+.rij{display:flex;flex-wrap:wrap;gap:var(--s2);align-items:center}
+.twee{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:clamp(var(--s3),4vw,var(--s5))}
+.drie{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(15.625rem,100%),1fr));gap:var(--s3)}
+@container pagina (max-width:51.25rem){.twee{grid-template-columns:minmax(0,1fr)}}
+.skip{position:absolute;left:-62.4375rem}.skip:focus{left:1rem;top:0.5rem;z-index:20;background:var(--bg);padding:0.5rem 0.75rem}
+:focus-visible{outline:0.1875rem solid var(--accent);outline-offset:2px}
+.scroll{overflow-x:auto}
+
+/* knoppen */
+.btn{font:600 1rem Inter,sans-serif;min-height:2.875rem;padding:0.6875rem 1.25rem;border-radius:62.4375rem;border:2px solid currentColor;background:transparent;color:inherit;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;gap:0.5rem}
+.btn[hidden]{display:none}
+.btn.vol{background:var(--accent);border-color:var(--accent);color:#1b120c}
+.btn.klein-btn{min-height:2.75rem;padding:0.375rem 0.875rem;font-size:0.9375rem}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+
+/* kop */
+.top{position:sticky;top:0;z-index:10;background:var(--bg);border-bottom:1px solid var(--lijn)}
+.top .wrap{display:flex;align-items:center;gap:0.625rem 1rem;padding:0.625rem max(5vw,1rem);flex-wrap:wrap;max-width:none}
+.logo{display:flex;align-items:center;gap:0.625rem;font:500 1.1875rem var(--kopletter);text-decoration:none;color:inherit}
+.logo i{width:2rem;height:2rem;border-radius:50%;background:var(--blend);color:#fff;display:grid;place-items:center;font-style:normal;font-size:1.0625rem;flex:none;overflow:hidden}
+.logo i img{width:100%;height:100%;object-fit:contain}
+.logo i:has(img){background:none;border-radius:0;overflow:visible}
+.badge{display:inline-block;font-size:0.8125rem;font-weight:600;padding:0.1875rem 0.6875rem;border-radius:62.4375rem;background:var(--zacht);color:var(--accent-tekst);border:1px solid var(--lijn);margin:0}
+.badge.licht{background:rgb(255 255 255/.14);border-color:rgb(255 255 255/.3);color:#fff}
+.badge.fictief{background:#fde7c7;color:#7a3e0c;border-color:#f3c98f}
+nav[aria-label=Hoofdmenu]{display:flex;flex-wrap:wrap;gap:2px;margin-left:auto}
+nav[aria-label=Hoofdmenu] a{display:flex;align-items:center;gap:0.4375rem;text-decoration:none;padding:0.625rem 0.75rem;border-radius:0.625rem;font-weight:500;min-height:2.75rem}
+nav[aria-label=Hoofdmenu] a[aria-current]{background:var(--zacht);color:var(--kleur-tekst);font-weight:600}
+nav[aria-label=Hoofdmenu] a.lab[aria-current]{color:var(--lab-tekst)}
+@container pagina (max-width:72rem){.top>.wrap>.badge{display:none}}
+@container pagina (max-width:40rem){nav[aria-label=Hoofdmenu]{margin-left:0;width:100%;justify-content:space-between}nav[aria-label=Hoofdmenu] a{padding:0.5rem 0.375rem;font-size:0.875rem;flex-direction:column;gap:2px}}
+/* Het oogje rechts in de kop: wat deze browser bewaart (js/bewaren.js). Invullen en wat bewaard is, in één paneel. */
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.bewaren{position:relative}
+.oog{display:grid;place-items:center;width:2.75rem;height:2.75rem;border-radius:50%;border:1px solid var(--lijn);background:var(--kaart);color:var(--ink);cursor:pointer}
+.oog .ic{width:1.25rem;height:1.25rem}.oog:hover,.oog[aria-expanded=true]{background:var(--zacht);color:var(--kleur-tekst)}
+.bewaren-paneel{position:absolute;right:0;top:calc(100% + var(--s1));z-index:20;width:min(30rem,calc(100vw - 2rem));max-height:calc(100svh - var(--kop) - var(--s3));overflow:auto;
+  display:grid;gap:var(--s2);align-content:start;padding:var(--s3);background:var(--kaart);border:1px solid var(--lijn);border-radius:var(--r);box-shadow:0 1rem 2.5rem -1rem rgb(0 0 0/.25)}
+.bewaren-paneel[hidden],.bewaren-paneel section[hidden]{display:none}
+.bewaren-paneel>.seg{display:flex}.bewaren-paneel>.seg button{flex:1}
+.bewaren-kop{display:flex;justify-content:space-between;align-items:center}
+.bewaren-kop .sluit{background:none;border:0;font-size:1.5rem;line-height:1;cursor:pointer;color:var(--mute)}
+.bewaren-paneel h3{font-size:1rem;margin:var(--s3) 0 var(--s1)}
+.bewaren-filter{display:grid;gap:var(--s1);margin-block:var(--s1)}
+.bewaren-filter .chk{display:flex;gap:var(--s1);align-items:center;font-size:.875rem}.bewaren-filter .chk input{width:auto;min-height:0;margin:0}
+.bewaren-paneel details{border-top:1px solid var(--lijn);padding-block:var(--s1)}
+.bewaren-paneel summary{cursor:pointer;font-weight:600}
+.bewaren-veld{display:grid;gap:.2rem;margin-top:var(--s2);font-weight:400}
+.bewaren-veld span{font-size:.8125rem;color:var(--mute)}
+.bewaren-veld :is(input,textarea){font:inherit;font-size:.9375rem;width:100%;padding:.45rem .6rem;border:1px solid var(--lijn);border-radius:.5rem;background:var(--bg);color:var(--ink)}
+.bewaren-veld textarea{resize:vertical}.bewaren-veld input[type=color]{width:3rem;height:2rem;padding:0}
+.bewaren-lijst{list-style:none;margin:0;padding:0}
+.bewaren-lijst li{display:flex;justify-content:space-between;gap:var(--s2);align-items:center;padding:.45rem 0;border-bottom:1px solid var(--lijn)}
+.bewaren-lijst span{display:grid}.bewaren-lijst small,.bewaren-journaal small{color:var(--mute);font-size:.8125rem}
+.bewaren-export{display:flex;flex-wrap:wrap;gap:var(--s1)}
+.bewaren-journaal{margin:0;padding:0;list-style:none;font-size:.875rem}
+.bewaren-journaal li{padding:.25rem 0;border-bottom:1px solid var(--lijn)}.bewaren-journaal li>span{color:var(--mute);margin-right:var(--s1)}
+/* Bewerken op de pagina (js/bewerken.js): een stippellijn bij aanwijzen, een lijn tijdens het typen. */
+.bewerkbaar{outline:1px dashed color-mix(in srgb,var(--accent) 75%,transparent);outline-offset:3px;border-radius:.15em;cursor:text}
+.bewerkt{outline:2px solid var(--accent);outline-offset:3px;border-radius:.15em;cursor:text}
+.bewerkt[data-verwacht]:empty::before{content:attr(data-verwacht);color:var(--mute);opacity:.8}
+.bewerken-melding{position:fixed;left:50%;bottom:var(--s3);translate:-50% 0;z-index:30;margin:0;padding:.5rem 1rem;border-radius:999px;background:var(--ink);color:var(--bg);font-size:.875rem}
+.bewerken-melding[hidden]{display:none}
+@container pagina (min-width:40.01rem) and (max-width:64rem){nav[aria-label=Hoofdmenu] a{padding-inline:.5rem}}
+@container pagina (max-width:40rem){.top .bewaren{order:1;margin-left:auto}.top nav[aria-label=Hoofdmenu]{order:2}}
+/* Heel smal (een telefoon): het menu blijft op één rij. */
+@container pagina (max-width:26rem){nav[aria-label=Hoofdmenu]{display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}
+  nav[aria-label=Hoofdmenu] a{font-size:.6875rem;padding-inline:.125rem}.logo{font-size:1rem;flex:1}}
+
+/* Subnavigatie: blijft onder de kop hangen zodra je ze voorbijscrolt; de sectie waar je bent, kleurt (.hier). */
+.sub{padding-block:0;border-bottom:1px solid var(--lijn);position:sticky;top:var(--kop);z-index:9;background:var(--bg)}
+.sub .rij{flex-wrap:nowrap;gap:0.25rem}.sub a{flex:none;text-decoration:none;padding:0.875rem 0.75rem;font-weight:500;color:var(--mute);transition:color var(--uitademen) var(--adem),box-shadow var(--uitademen) var(--adem)}.sub a:hover{color:var(--ink)}
+.sub a.hier{color:var(--kleur-tekst);box-shadow:inset 0 -2px 0 var(--kleur-tekst);transition-duration:var(--teug-vlug)}
+.kop-ic{display:flex;gap:0.75rem;align-items:center;margin-bottom:.4em}.kop-ic h1,.kop-ic h2,.kop-ic h3,.kop-ic p{margin:0}.kop-ic .ic{width:1.875rem;height:1.875rem;color:var(--mute)}
+.view{display:none}.view.aan{display:block}
+/* Een andere pagina verschijnt zacht; binnen een pagina glijdt een link naar zijn doel (js/beweging.js). */
+/* Verschijnen: één keyframe voor alles wat zacht in beeld komt (een pagina, een uitklapper zonder ::details-content). */
+.view.aan{animation:verschijn var(--verschijn) var(--adem) both}
+@keyframes verschijn{from{opacity:0}to{opacity:1}}
+
+/* hero */
+.hero{background:var(--blend);color:#fff;overflow:hidden}
+/* Een hero is een raster: zonder volle breedte krimpt de wrap tot haar inhoud en schuift ze naar het midden. */
+.hero>.wrap{width:100%}
+.hero .klein,.labhero .klein{color:rgb(255 255 255/.8)}.hero .kop-ic .ic{color:#fff}
+/* Hero adaptief: de tekst houdt de grootste kolom; de kaart blijft een rustige statuskaart met ruimte ertussen. */
+.held{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,.75fr);gap:clamp(var(--s4),6vw,var(--s6));align-items:center}
+@container pagina (max-width:53.75rem){.held{grid-template-columns:minmax(0,1fr)}}
+.held .badge{margin-bottom:1.125rem}
+.hero .btn:not(.vol){color:#fff}
+.spiraal-bg{position:absolute;right:-8vw;top:-20%;width:clamp(15rem,45vw,47.5rem);height:auto;opacity:.12;pointer-events:none}
+.spiraal-bg path{fill:none;stroke:#fff;stroke-width:1.2}
+.kaartkaart{display:block;max-width:27.5rem;justify-self:end;width:100%;background:rgb(0 0 0/.16);border-radius:1.375rem;padding:1.125rem;text-decoration:none;color:#fff}
+.kaartkaart:hover{background:rgb(0 0 0/.24)}
+.kaartstand{display:block;margin-top:0.625rem;font-size:0.9375rem}
+
+/* Schermritme, voorlopig voor laptops: een .scherm-sectie past op één scherm, en de hero laat
+   de titel van de volgende sectie binnenpiepen. --kop en --subnav meet app.js. */
+@container pagina (min-width:64rem){
+  .scherm{min-height:calc(100svh - var(--kop) - var(--sub-actief));display:grid;align-content:center;padding-block:var(--s2)}
+  /* .start: de inhoud begint bovenaan, zodat het begin binnenpiept onder de band ervoor. */
+  .scherm.start{align-content:start;padding-top:var(--s4)}
+  /* .piekt: een band vult het scherm op het binnenpiepen na; de inhoud staat in het midden, met ruimte. */
+  .piekt{min-height:calc(100svh - var(--kop) - var(--sub-actief) - var(--piek));display:grid;align-content:center;padding-block:var(--s4)}
+  .scherm>.wrap,.piekt>.wrap{width:100%}
+  .scherm p{max-width:none}
+  .hero{min-height:calc(100svh - var(--kop) - var(--subnav,3.3125rem) - var(--piek));display:grid;align-content:center;padding-block:clamp(var(--s2),4svh,var(--s5))}
+  .hero h1{font-size:clamp(2rem,min(3.6vw,6svh),2.875rem)}
+  .hero .lead{font-size:clamp(1rem,min(1.25vw,2.3svh),1.125rem)}
+  #waarom{padding-top:var(--s5)}
+  .hero .held .badge{margin-bottom:clamp(var(--s1),2svh,var(--s3))}
+  /* Lagere laptopschermen: hetzelfde ritme, een stap kleiner. */
+  @media(max-height:800px){
+    .scherm .principes-wrap{margin-top:var(--s2)}
+    .principe-detail{padding:var(--s2) var(--s3);gap:var(--s2);font-size:0.9375rem}
+    .principe-detail h3{font-size:1.5rem}.principe-detail .definitie{font-size:1rem;margin-bottom:var(--s2)}
+    .principe-detail h4{margin-top:var(--s2)}.principe-detail dl{gap:0.25rem var(--s3)}
+  }
+  .hero svg.kaart{max-height:calc(100svh - var(--kop) - var(--subnav,3.3125rem) - var(--piek) - 9.375rem);display:block;margin-inline:auto}
+}
+
+/* waarom */
+.motto{font:600 clamp(1.375rem,2.4vw,1.875rem)/1.2 var(--kopletter);margin:.4em 0 0;padding-left:1.25rem;border-left:0.25rem solid var(--accent);color:var(--kleur-tekst)}
+.nietlijst{list-style:none;padding:0;margin:0 0 1em;display:grid;gap:0.5rem}
+.nietlijst li{border-top:1px solid var(--lijn);padding:0.8125rem 0}
+
+/* principes */
+.principes-wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:var(--s3);align-items:stretch;margin-top:var(--s3)}
+@container pagina (max-width:56.25rem){.principes-wrap{grid-template-columns:minmax(0,1fr)}}
+.principes{container-type:inline-size;display:grid;grid-template-columns:repeat(auto-fill,minmax(max(9.375rem,calc((100% - 2*var(--s1))/3)),1fr));grid-auto-rows:1fr;gap:var(--s1)}
+/* Het dertiende staat alleen op de laatste rij: in het midden, even groot als de andere. Drie kolommen vanaf 3×9.375rem + 2×0.5rem, twee vanaf 2×9.375rem + 0.5rem */
+@container (min-width:29.125rem){.principes>.principe:last-child:nth-child(3n+1){grid-column:2}}
+@container (min-width:19.25rem) and (max-width:29.1238rem){.principes>.principe:last-child:nth-child(2n+1){grid-column:1/-1;justify-self:center;width:calc((100% - var(--s1))/2)}}
+.principe.kort{min-height:4.75rem;gap:var(--s1);padding:var(--s2);align-content:space-between}
+.principe.kort b{hyphens:manual;overflow-wrap:normal;font-size:0.9688rem;line-height:1.2}
+.principe{all:unset;box-sizing:border-box;cursor:pointer;background:var(--kaart);border:1.5px solid var(--lijn);border-radius:0.875rem;padding:0.875rem;display:grid;gap:0.25rem;align-content:start;position:relative;min-height:8rem}
+.principe .ic{width:1.75rem;height:1.75rem;color:var(--kleur-tekst)}
+.principe b{font:700 1rem var(--kopletter);hyphens:auto;overflow-wrap:break-word}.principe span:last-child{font-size:0.8438rem;color:var(--mute);line-height:1.4}
+.principe .pnr{position:absolute;top:0.625rem;right:0.75rem;font:600 0.8125rem var(--kopletter);color:var(--mute)}
+.principe:hover{border-color:var(--kleur-tekst)}
+.principe.gekozen{background:var(--blend);border-color:transparent;color:#fff}.principe.gekozen .ic,.principe.gekozen span{color:#fff}
+.principe.wacht:not(.gekozen){background:none;border-style:dashed;color:var(--mute)}.principe.wacht:not(.gekozen) .ic{color:var(--mute)}
+.principe:focus-visible{outline:0.1875rem solid var(--accent);outline-offset:2px}
+/* Doorgang: de enige vorm voor "verder lezen". Een lichte link met een pijltje, en een korte uitleg bij aanwijzen.
+   Standaard rechts, aan het einde van een blok; .links waar ze onder een zin staat. Eerst beproefd in design/.
+   Bij aanwijzen: een zacht vlak, het pijltje schuift mee, en pas wanneer de lezer de link heeft opgemerkt (1,2 s) een tip
+   ernaast op dezelfde rij, zodat ze geen tekst bedekt. Ademtempo: de tip een volle teug (2 s in, 3 s uit), de link een halve
+   (0,6 s in, 1,5 s uit). */
+.doorgang{display:flex;justify-content:flex-end;align-items:center;flex-wrap:wrap;gap:var(--s1) var(--s2);margin:var(--s3) 0 0;max-width:none}
+.doorgang.links{justify-content:flex-start;margin-top:var(--s1)}
+.doorgang a{position:relative;display:inline-flex;align-items:center;gap:var(--s1);font:600 0.9375rem var(--kopletter);color:var(--kleur-tekst);text-decoration:none;padding:var(--s1) var(--s2);border-radius:62.4375rem;transition:background var(--teug-uit) var(--adem)}
+.doorgang.links a{margin-left:calc(-1 * var(--s2))}
+.doorgang a:hover,.doorgang a:focus-visible{background:var(--zacht);transition-duration:var(--teug-vlug)}
+.hero .doorgang a,.donker .doorgang a{color:#fff}.hero .doorgang a:hover,.donker .doorgang a:hover{background:rgb(255 255 255/.12)}
+.doorgang .ic{width:0.9375rem;height:0.9375rem;transform:rotate(-45deg);transition:transform var(--teug-uit) var(--adem)}
+.doorgang a:hover .ic,.doorgang a:focus-visible .ic{transform:rotate(-45deg) translateX(0.1875rem);transition-duration:var(--teug-vlug)}
+.doorgang a[data-tip]::after{content:attr(data-tip);position:absolute;right:calc(100% + var(--s1));top:50%;transform:translateY(-50%);width:max-content;max-width:21.25rem;font:400 0.8125rem/1.45 Inter,sans-serif;color:#fff;background:var(--kleur);padding:0.375rem 0.6875rem;border-radius:0.625rem;opacity:0;pointer-events:none;z-index:2;transition:opacity var(--uitademen) var(--adem)}
+.doorgang.links a[data-tip]::after{right:auto;left:calc(100% + var(--s1))}
+.doorgang a:hover::after,.doorgang a:focus-visible::after{opacity:1;transition:opacity var(--inademen) var(--adem) 1.2s}
+.doorgang .stand{font-size:0.875rem;color:var(--mute)}
+
+/* Bovenschrift: een klein woord boven een titel, met de abrikozen kern als punt. Eerst beproefd in design/. */
+.boven{display:flex;align-items:center;gap:var(--s1);font:600 0.75rem var(--kopletter);letter-spacing:.1em;text-transform:uppercase;color:var(--kleur-tekst);margin:0 0 var(--s2)}
+.boven::before{content:"";flex:none;width:0.4375rem;height:0.4375rem;border-radius:50%;background:var(--accent)}
+.boven a{color:inherit;text-decoration:none}
+.hero .boven,.donker .boven{color:rgb(255 255 255/.85)}
+/* Lijsten met lijnen (afvink, kleurlijst) delen één ritme: geen tussenruimte, dezelfde opvulling en lijn.
+   Naast elkaar in een uitklapper laten ze de lijnen tussen de rijen weg: zie .twee.licht. */
+.afvink{list-style:none;padding:0;margin:0;display:grid}
+.afvink li{display:grid;grid-template-columns:1.5rem 1fr;gap:0.625rem;align-items:start;border-top:1px solid var(--lijn);padding:var(--s2) 0}
+.afvink .ic{width:1.375rem;height:1.375rem;color:var(--kleur-tekst);margin-top:1px}
+.afvink a{color:inherit;text-decoration:none}.afvink a:hover{text-decoration:underline}
+/* Detailvak: icoon, naam en definitie staan altijd op dezelfde plek; alleen de tekst wisselt. */
+.principe-detail{background:var(--kaart);border-radius:var(--r);padding:var(--s3) var(--s4);border:1.5px solid var(--lijn);display:flex;flex-direction:column;gap:var(--s3)}
+/* Een pijler van een samenleving (#pijler-<id>): verhaal en voorstel naast elkaar, de principes eronder. */
+.pijlerpagina{margin-block:var(--s4) var(--s3)}.pijlerpagina h3{margin-bottom:var(--s1)}
+.pijlervoorstellen{gap:var(--s4)}
+.pijlervoorstel{display:grid;gap:var(--s1);align-content:start;border-top:3px solid var(--kleur-tekst);padding-top:var(--s2)}
+.pijlervoorstel p{margin:0}.pijlervoorstel .status{justify-self:start}.pijlervoorstel h4{font-size:1.25rem;margin:0}
+.pijlerdomeinen{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,15rem),1fr));gap:var(--s2) var(--s3);margin-block:var(--s2)}
+.pijlerdomeinen dt{font-weight:700}.pijlerdomeinen dd{margin:0}
+.stapel{display:grid;flex:1}
+/* Een stapel toont één laag, en een laag één vlak. Het wisselen zelf ademt in js/beweging.js (ademKeuze), het kader
+   eromheen volgt zijn inhoud (ademKader): één gedrag voor keuzevak, segmentknop en formulierkaart. */
+.stapel>.laag:not(.aan),.stapel .vlak:not(.aan){display:none}
+.principe-detail .ic{width:2.5rem;height:2.5rem;color:var(--kleur-tekst)}
+.principe-detail h3{font-size:1.75rem;font-weight:700}
+#principeStapel .kop-ic{margin-bottom:var(--s1)}#principeStapel .kop-ic .ic{width:2.25rem;height:2.25rem}
+.principe-detail .definitie{font-size:1.125rem;margin-bottom:var(--s3)}
+.principe-detail .bijschrift{font-size:0.8125rem;color:var(--mute);margin:0 0 2px}
+.principe-detail h4{font:600 1rem var(--kopletter);margin:var(--s3) 0 var(--s1)}
+.principe-detail ul{margin:0;padding-left:1.1em;display:grid;gap:0.25rem}
+.principe-detail dl{margin:0 0 var(--s2);display:grid;grid-template-columns:auto 1fr;gap:var(--s1) var(--s3)}.principe-detail dt{font:500 0.875rem/1.65 Inter,sans-serif;color:var(--mute)}.principe-detail dd{margin:0}
+.klein-seg{margin:0;align-self:flex-start;border-width:1.5px}.klein-seg button{font-size:0.875rem;min-height:2.375rem;padding:0.375rem 0.875rem}
+.voetnoten{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(20rem,100%),1fr));gap:var(--s4);margin-top:var(--s3)}.voetnoten p{margin:0}
+.statutenzin{display:grid;grid-template-columns:1.25rem 1fr;gap:var(--s1);align-items:start}
+.statutenzin .ic{width:1.125rem;height:1.125rem;color:var(--mute);margin-top:0.1875rem}
+
+/* AI-kader en programma */
+.ai-kader{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.6fr);gap:var(--s3) clamp(var(--s3),4vw,var(--s5));margin:var(--s2) 0 var(--s4)}
+/* Naast elkaar zolang de lijsten op één regel passen (ook in een venster van 67.6875rem); pas op smalle schermen onder elkaar. */
+@container pagina (max-width:51.25rem){.ai-kader{grid-template-columns:minmax(0,1fr)}}
+/* Wel en niet: twee kolommen met een label, één item per rij onder een dunne lijn. Wat nooit gebeurt, staat rustig grijs,
+   met een streepje ervoor; geen doorhaling, want die leest als geschrapt. */
+.welniet{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:var(--s3) clamp(var(--s3),3vw,var(--s4));align-content:start}
+@container pagina (max-width:75rem){.welniet li{font-size:0.875rem}}
+@container pagina (max-width:35rem){.welniet{grid-template-columns:minmax(0,1fr)}}
+.welniet h4{font:600 0.8125rem Inter,sans-serif;color:var(--mute);margin:0 0 var(--s1)}
+.welniet ul{list-style:none;margin:0;padding:0}
+.welniet li{display:grid;grid-template-columns:1.125rem 1fr;gap:var(--s1);align-items:start;border-top:1px solid var(--lijn);padding:var(--s1) 0;font-weight:500}
+/* Het teken staat naast de eerste regel, ook als een item over twee regels loopt. */
+.welniet .wel .ic{width:1rem;height:1rem;color:var(--kleur-tekst);margin-top:.3em}
+.welniet .niet li{color:var(--mute)}.welniet .niet li::before{content:"";width:0.625rem;height:1.5px;background:currentColor;justify-self:center;margin-top:.8em}
+/* Pijlers: zes tegels naast elkaar en één vast vak eronder (keuzevak). */
+.pijlers{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--s1);margin-top:var(--s3)}
+.pijler{all:unset;box-sizing:border-box;cursor:pointer;display:flex;gap:var(--s2);align-items:flex-start;background:var(--kaart);border:1.5px solid var(--lijn);border-radius:0.875rem;padding:var(--s2) var(--s3)}
+.pijler:hover{border-color:var(--kleur-tekst)}.pijler:focus-visible{outline:0.1875rem solid var(--accent);outline-offset:2px}
+.pijler b{display:block;font:700 1.0625rem/1.25 var(--kopletter)}.pijler span>span{font-size:0.875rem;color:var(--mute)}
+.pijler.gekozen{background:var(--blend);border-color:transparent;color:#fff}.pijler.gekozen .pnr,.pijler.gekozen span>span{color:rgb(255 255 255/.85)}
+/* Nummers en ondertitels zijn neutraal: kleur blijft voor wat verschilt. */
+.pijler .pnr,.onderzoek .pnr,.observatorium .pnr,.dimensie .pnr{flex:none;min-width:1.4em;font:600 1.375rem/1.2 var(--kopletter);color:var(--mute)}
+.dimensie .kop,.principe-detail .kop{margin:2px 0 0;color:var(--mute);font-weight:500}
+.pijler-detail{position:relative;margin-top:var(--s2);background:var(--kaart);border:1.5px solid var(--lijn);border-radius:var(--r);padding:var(--s4)}
+.pijler-detail .laag{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.6fr);gap:var(--s2) var(--s5)}
+.pijler-detail .vlakken{grid-area:1/2}.pijler-kop{grid-area:1/1;padding-bottom:var(--s6)}
+.pijler-kop h3{font-size:1.5rem;font-weight:700}.pijler-kop .intentie{margin:0 0 var(--s3)}
+.pijler-detail .klein-seg{position:absolute;left:var(--s4);bottom:var(--s4)}
+.pijler-detail dl{margin:0 0 var(--s2)}.pijler-detail dt{font-weight:600;font-size:0.875rem;color:var(--mute);margin-top:var(--s2)}.pijler-detail dt:first-child{margin-top:0}.pijler-detail dd{margin:2px 0 0}
+@container pagina (max-width:51.25rem){.pijlers{grid-template-columns:minmax(0,1fr)}.pijler-detail{display:flex;flex-direction:column;gap:var(--s3);padding:var(--s3)}.pijler-detail .klein-seg{position:static;order:-1}
+  .pijler-detail .laag{grid-template-columns:minmax(0,1fr)}.pijler-detail .vlakken{grid-area:2/1}.pijler-kop{padding-bottom:0}}
+.chips{display:flex;flex-wrap:wrap;gap:0.375rem}
+.chip{display:inline-flex;align-items:center;gap:0.375rem;font:500 0.875rem Inter,sans-serif;padding:0.375rem 0.75rem;border-radius:62.4375rem;border:1px solid var(--lijn);background:var(--zacht);color:inherit;cursor:pointer;min-height:2.25rem}
+.chip .ic{width:1rem;height:1rem;color:var(--kleur-tekst)}.chip:hover{border-color:var(--kleur-tekst)}
+.spanningen{margin-top:2.5rem}
+/* Spanning: twee woorden, een oranje lijn ertussen, de bemiddeling in het midden. Oranje is het teken van een spanning. */
+.spanning-rij,.aispanningen{gap:var(--s3)}
+/* Evenwichtig: drie naast elkaar; een tweede rij van twee staat gecentreerd eronder. */
+.evenwichtig{display:grid;grid-template-columns:repeat(6,minmax(0,1fr))}
+.evenwichtig>*{grid-column:span 2}
+.evenwichtig>:nth-child(4):nth-last-child(2){grid-column:2/span 2}
+@container pagina (max-width:56.25rem){.evenwichtig{grid-template-columns:minmax(0,1fr)}.evenwichtig>*,.evenwichtig>:nth-child(4):nth-last-child(2){grid-column:auto}}
+/* Getint vlak: leestekst die één eenheid vormt (een spanning, een beweging, een laag), in een zacht vlak zonder rand,
+   zoals de kaartjes in de slotband. */
+.spanning,.pijn,.lagen li{background:color-mix(in srgb,var(--kleur-tekst) 6%,transparent);border-radius:var(--r);padding:var(--s3)}
+.spanning .paar{display:grid;grid-template-columns:auto minmax(var(--s4),1fr) auto;gap:var(--s2);align-items:center;margin:0;font:700 1.0625rem var(--kopletter);max-width:none}
+.spanning .paar i{height:2px;background:var(--accent)}
+.spanning .bemiddeling{margin:var(--s2) auto 0;max-width:34ch;text-align:center;font-size:0.9375rem;color:var(--mute)}
+
+/* leren */
+/* Slot: de laatste band van een pagina wordt donker en loopt over in een nog donkerdere voet. Het einde komt eraan.
+   De titel spreekt zachter, op de maat van de naam in de kop. Inhoud uit config/sloten.js. */
+.donker{background:linear-gradient(125deg,#163b36,#14334d);color:#eef3f1;
+  /* Op donker eigen tinten: grijze tekst en lijnen die bij een lichte achtergrond horen, verdwijnen hier anders. */
+  --mute:rgb(238 243 241/.72);--lijn:rgb(255 255 255/.16);--zacht:rgb(255 255 255/.08)}
+.slot h2{font:700 1.25rem/1.3 var(--kopletter);margin:0}.slot .kop-ic{margin-bottom:var(--s1)}.slot .kop-ic+p{margin-bottom:var(--s3)}.slot .kop-ic:last-of-type{margin-bottom:var(--s3)}
+.donker .kop-ic .ic{color:rgb(255 255 255/.7)}
+.leerkaart{display:flex;flex-direction:column;gap:0.375rem;background:rgb(255 255 255/.07);border-radius:var(--r);padding:1.375rem;text-decoration:none}
+.leerkaart:hover{background:rgb(255 255 255/.12)}
+.leerkaart .ic{width:1.875rem;height:1.875rem;color:var(--accent)}
+.leerkaart p{color:#cfdcd8;margin:0}
+.leerkaart .meer{margin-top:auto;padding-top:var(--s2);font-weight:600;color:#fff;text-decoration:underline;text-decoration-color:rgb(255 255 255/.45);text-underline-offset:0.25rem}
+.leerkaart .meer::after{content:" →";text-decoration:none;display:inline-block;margin-left:0.25rem}
+.leerkaart:hover .meer{text-decoration-color:#fff}
+
+/* statussen */
+.status{display:inline-block;font-size:0.8125rem;font-weight:600;padding:2px 0.625rem;border-radius:62.4375rem;border:1.5px solid currentColor;white-space:nowrap}
+.s-idee,.s-open{color:var(--mute)}.s-gepland,.s-bezig{color:var(--accent-tekst)}
+.s-onderzoek,.s-prototype{color:var(--lab-tekst)}.s-beschikbaar,.s-geevalueerd,.s-gedaan{color:var(--kleur-tekst)}
+.bron{display:inline-flex;gap:0.375rem;align-items:flex-start;font-size:0.875rem;color:var(--kleur-tekst);text-decoration:none;margin-top:0.375rem}
+.bron .ic{width:1rem;height:1rem;margin-top:0.1875rem}.bron small{display:block;color:var(--mute);font-size:0.8125rem}.bron:hover span{text-decoration:underline}
+
+/* teken */
+.donkertekst{color:var(--ink)}
+.vormen{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(10.625rem,100%),1fr));gap:0.75rem;margin:1.375rem 0 0.625rem}
+.vorm{background:var(--kaart);border:1.5px solid var(--lijn);border-radius:0.875rem;padding:1rem;display:flex;flex-direction:column;gap:0.375rem}
+.vorm.wettelijk{border-color:var(--kleur-tekst);box-shadow:inset 0 0 0 1px var(--kleur-tekst)}
+.vorm b{font:700 1.0625rem var(--kopletter)}.vorm .status{align-self:flex-start}.vorm p{margin:0;font-size:0.9062rem}.vorm .klein{margin-top:auto}
+.formgrid{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,.8fr);gap:clamp(1.25rem,4vw,3rem);align-items:start}
+@container pagina (max-width:53.75rem){.formgrid{grid-template-columns:minmax(0,1fr)}}
+.subtabs{display:flex;gap:0.375rem;margin-bottom:var(--s3);flex-wrap:wrap}
+.subtabs a,.subtabs button{font:inherit;color:inherit;background:none;cursor:pointer;text-decoration:none;padding:0.5625rem 0.875rem;border-radius:62.4375rem;border:1.5px solid var(--lijn);font-weight:500;min-height:2.75rem;display:inline-flex;align-items:center}
+.subtabs a[aria-current],.subtabs [aria-selected=true]{background:var(--blend);border-color:transparent;color:#fff}
+.demo{border-left:0.25rem solid var(--accent);background:var(--kaart);padding:var(--s2) var(--s3);border-radius:0 0.75rem 0.75rem 0;margin:0 0 var(--s3);font-size:0.9375rem}
+/* Formulierveld: label en invoer, met ruimte volgens het ritme. */
+.veld{display:grid;gap:var(--s1);margin-bottom:var(--s3)}
+.twee-v{display:grid;grid-template-columns:1fr 1fr;gap:var(--s3)}@container pagina (max-width:30rem){.twee-v{grid-template-columns:1fr}}
+label,.label{font-weight:600;font-size:0.9375rem}
+input{font:1rem Inter,sans-serif;padding:0.75rem 0.875rem;border-radius:0.625rem;border:1.5px solid var(--lijn);background:var(--kaart);color:var(--ink);min-height:2.875rem;width:100%}
+.fout{color:var(--accent-tekst);font-weight:500;min-height:1em}
+/* Gemeentekeuze: een eigen lijst suggesties onder het veld, met de kieskring rechts. Werkt in elke browser, anders dan een datalist. */
+.gemeentekeuze{position:relative}
+.keuzelijst{position:absolute;z-index:5;top:calc(100% + 0.25rem);left:0;right:0;margin:0;padding:0.25rem;list-style:none;max-height:min(18rem,50vh);overflow:auto;background:var(--kaart);border:1.5px solid var(--lijn);border-radius:0.625rem;box-shadow:0 0.5rem 1.5rem rgb(0 0 0/.12)}
+.keuzelijst li{display:flex;justify-content:space-between;align-items:baseline;gap:var(--s2);padding:0.625rem 0.75rem;min-height:2.75rem;border-radius:0.5rem;cursor:pointer}
+.keuzelijst li .klein{color:var(--mute);text-align:right}
+.keuzelijst li:hover,.keuzelijst li[aria-selected=true]{background:var(--zacht)}
+.keuzelijst li[aria-selected=true]{outline:2px solid var(--kleur-tekst);outline-offset:-2px}
+.melding{background:var(--kaart);border:1.5px solid var(--kleur-tekst);border-radius:0.875rem;padding:1.125rem;margin-top:1.125rem}
+.kkpaneel{background:var(--blend);color:#fff;border-radius:var(--r);padding:1.375rem;position:sticky;top:6rem}
+/* Formulierkaart: het formulier en zijn paneel samen in één kaart, in het midden van het scherm. Zo houdt het
+   samenhang en kleeft het niet linksboven. */
+.formkaart{max-width:65rem;background:var(--kaart);border:1px solid var(--lijn);border-radius:var(--r);padding:clamp(var(--s3),2.4vw,var(--s4))}
+.formkaart .subtabs{margin-bottom:var(--s2)}.formkaart .demo{font-size:0.875rem}
+.formkaart .kkpaneel{position:static}
+/* De kaart van het formulier volgt haar inhoud (ademKader), zoals elk kader rond een stapel. */
+.formkaart{align-content:start}
+.terugweg{margin:var(--s3) 0 0}
+/* Een knop die leest als een link, midden in een zin of naast een veld. */
+.tekstknop{border:0;background:none;padding:0;font:inherit;color:var(--kleur-tekst);text-decoration:underline;text-underline-offset:.2em;cursor:pointer}
+/* Handtekenvak: tekenen met muis of vinger, op een lijn zoals op papier. De hulptekst ademt weg zodra je tekent. */
+.handtekenvak{position:relative;height:9rem;border:1.5px dashed var(--kleur-tekst);border-radius:var(--r);background:var(--kaart);color:var(--ink);touch-action:none;cursor:crosshair}
+.handtekenvak canvas{position:absolute;inset:0;width:100%;height:100%}
+.handtekenvak .leeg{position:absolute;inset:0 0 2.5rem;display:grid;place-items:center;color:var(--mute);pointer-events:none;transition:opacity var(--teug-uit) var(--adem)}
+.handtekenvak.getekend .leeg{opacity:0;transition-duration:var(--teug-in)}
+.handtekenvak .lijn{position:absolute;left:var(--s3);right:var(--s3);bottom:1.75rem;border-bottom:1.5px solid var(--lijn);color:var(--mute);line-height:1.4;pointer-events:none}
+.handteken-voet{display:flex;justify-content:space-between;align-items:baseline;gap:var(--s2);flex-wrap:wrap}
+.handteken-voet .tekstknop{font-size:0.875rem;min-height:2.75rem}
+.contactreden{margin:0}
+/* Wat we bewust niet doen, blijft zichtbaar: een rood kruis over het tabblad. De tekst zelf blijft leesbaar (Wel en niet, design/inhoud.js). */
+.subtabs .doorgehaald{--rood:light-dark(#c0392b,#ff8a7a);color:var(--mute);
+  background:linear-gradient(to top right,transparent calc(50% - 1px),var(--rood) calc(50% - 1px) calc(50% + 1px),transparent calc(50% + 1px)),
+             linear-gradient(to bottom right,transparent calc(50% - 1px),var(--rood) calc(50% - 1px) calc(50% + 1px),transparent calc(50% + 1px))}
+.subtabs .doorgehaald[aria-selected=true]{color:var(--ink);background-color:var(--kaart);border-color:var(--rood)}
+/* De symbolische euro: bedrag, voorbeeldcode en wat je bank doet, in één kaart. */
+.betaalkaart{container-type:inline-size;display:grid;justify-items:center;gap:var(--s2);text-align:center;background:var(--kaart);border:1.5px solid var(--lijn);border-radius:var(--r);padding:var(--s3);margin:var(--s3) 0}
+.bedrag{font:700 2.5rem/1 var(--kopletter);color:var(--kleur-tekst)}
+.qr{margin:0;display:grid;justify-items:center;gap:var(--s1);font-size:0.875rem;color:var(--mute)}
+.qr img{width:10rem;height:10rem;border-radius:0.5rem;background:#fff;padding:0.625rem;box-sizing:border-box} /* witte rand: scanners hebben ze nodig */
+.illustratief{margin:0;color:var(--accent-tekst);font-weight:600}
+.rekening{justify-self:stretch;display:grid;grid-template-columns:auto 1fr;gap:var(--s1) var(--s2);margin:0;text-align:left;font-size:0.9375rem;border-top:1px solid var(--lijn);padding-top:var(--s2)}
+.rekening dt{color:var(--mute)}.rekening dd{margin:0;font-weight:600}
+#bIban{font-variant-numeric:tabular-nums;white-space:nowrap}
+.rekening .tekstknop{font-weight:400;font-size:0.875rem;margin-left:var(--s1)}
+@container (max-width:24rem){.rekening{grid-template-columns:1fr;gap:0}.rekening dd+dt{margin-top:var(--s1)}}
+.betaalkaart .afvink{justify-self:stretch;text-align:left}.betaalkaart .afvink li{border-top:0;padding:var(--s1) 0}
+.citaat{margin:var(--s3) 0;padding:0 0 0 var(--s3);border-left:0.25rem solid var(--accent);font:500 1.0625rem/1.5 var(--kopletter)}
+.citaat p{margin:0 0 var(--s1)}.citaat p:last-child{margin:0}
+.kkpaneel .klein{color:rgb(255 255 255/.82)}
+.kkpaneel .groot{font:800 2.75rem/1 var(--kopletter);display:block;margin:0.375rem 0}
+.balk.ruim{margin:var(--s2) 0}
+.kkpaneel .balk{background:rgb(255 255 255/.22)}.kkpaneel .balk i{background:var(--accent)}
+.kkpaneel a{color:#fff}
+/* Verloop: de twee stappen, in één tekstkolom (Meeschalen). */
+#verloop .wrap>*{max-width:36rem}
+.verloop{list-style:none;padding:0;margin:var(--s4) 0;display:grid;gap:var(--s3);counter-reset:v}
+.verloop li{border-left:0.25rem solid var(--lijn);padding-left:var(--s3)}
+.verloop li:first-child{border-color:var(--accent)}
+.verloop h2{font-size:1.25rem;margin:0 0 var(--s1)}
+.verloop h2::before{counter-increment:v;content:counter(v) ". ";color:var(--accent-tekst)}
+
+/* opvolging */
+.cijfers{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,9.375rem),1fr));gap:1.125rem;margin:1.25rem 0 0.625rem}
+.cijfers b{font:800 clamp(2.125rem,4.4vw,3.125rem)/1 var(--kopletter);display:block}
+.cijfers span{display:block;margin-top:0.25rem}
+.kaartgrid{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:clamp(1.25rem,3vw,2.75rem);align-items:start}
+@container pagina (max-width:56.25rem){.kaartgrid{grid-template-columns:minmax(0,1fr)}}
+svg.kaart{width:100%;height:auto;display:block}
+svg.kaart path{stroke:var(--bg);stroke-width:1.2;vector-effect:non-scaling-stroke;cursor:pointer}
+svg.kaart path:hover,svg.kaart path.gekozen{stroke:var(--accent);stroke-width:3}
+svg.kaart text{font:600 0.4375rem Inter,sans-serif;fill:var(--ink);paint-order:stroke;stroke:var(--bg);stroke-width:1.6px;pointer-events:none}
+svg.kaart text.s{font-size:0.3438rem}
+.kaartkaart svg.kaart path{stroke:color-mix(in srgb,var(--kleur),var(--blauw))}
+.legende{display:flex;flex-wrap:wrap;gap:0.375rem 1rem;font-size:0.875rem;color:var(--mute);margin-top:0.5rem}
+.legende i{display:inline-block;width:0.875rem;height:0.875rem;border-radius:0.25rem;vertical-align:-2px;margin-right:0.375rem}
+.l0{background:var(--k0)}.l1{background:var(--k1)}.l2{background:var(--accent)}.l3{background:var(--k3)}
+:root{--k0:light-dark(#dfe7e4,#2a3b37);--k1:var(--kleur);--k3:light-dark(#c4c4bd,#3a3d3c)}
+.voortgang{display:grid;grid-template-columns:minmax(0,9.5em) minmax(0,1fr) 6.5em;gap:0.75rem;align-items:center;padding:0.5rem;border-radius:0.5rem;cursor:pointer;min-height:2.75rem}
+.voortgang:hover,.voortgang.gekozen{background:var(--zacht)}.voortgang.nvt{opacity:.45}
+.voortgang .getal{text-align:right;font-variant-numeric:tabular-nums;font-size:0.875rem}
+.balk{display:block;height:0.625rem;border-radius:6.1875rem;background:var(--zacht);overflow:hidden;box-shadow:inset 0 0 0 1px var(--lijn)}
+.balk i{display:block;height:100%;background:linear-gradient(90deg,var(--kleur),var(--blauw));border-radius:6.1875rem}
+.voortgang.gehaald .balk i{background:var(--accent)}
+.seg{display:inline-flex;border:2px solid var(--kleur-tekst);border-radius:62.4375rem;overflow:hidden;margin-bottom:1rem;flex-wrap:wrap}
+.seg button{font:600 0.9375rem Inter,sans-serif;border:0;background:transparent;color:inherit;padding:0.5625rem 1rem;min-height:2.625rem;cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--kleur);color:#fff}
+.tijdlijn{list-style:none;padding:0;margin:0;display:grid;gap:0;border-left:0.1875rem solid var(--lijn);margin-left:0.5rem}
+.tijdlijn li{padding:0.625rem 0 1.125rem 1.5rem;position:relative}
+.tijdlijn li::before{content:"";position:absolute;left:-0.625rem;top:0.875rem;width:1.0625rem;height:1.0625rem;border-radius:50%;background:var(--bg);border:0.1875rem solid var(--accent)}
+.tijdlijn b{display:block;font-size:1.0625rem}
+.tijdlijn li.onzeker::before{border-style:dashed;border-color:var(--blauw-tekst)}
+.tijdlijn li.onzeker p{margin:0.25rem 0 0;max-width:62ch}
+.standlegende{margin:0 0 0.875rem}.standlegende span{display:inline-flex;align-items:center;gap:0.375rem}.standlegende .ic{width:1.125rem;height:1.125rem}
+.transparantie{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1.125rem}@container pagina (min-width:73.75rem){.transparantie{grid-template-columns:repeat(4,minmax(0,1fr))}}@container pagina (max-width:37.5rem){.transparantie{grid-template-columns:minmax(0,1fr)}}
+.transparantie section{border-top:1px solid var(--lijn);padding-top:var(--s2)}
+.transparantie ul{list-style:none;padding:0;margin:0;display:grid;gap:0.625rem}
+.transparantie li{display:grid;grid-template-columns:1.375rem 1fr;gap:0.5rem;font-size:0.9375rem}
+.transparantie li .ic{width:1.25rem;height:1.25rem;margin-top:2px}
+.t-gedaan .ic{color:var(--kleur-tekst)}.t-bezig .ic{color:var(--accent-tekst)}.t-open .ic{color:var(--mute)}
+.bronnen{display:grid}
+.bronnengroep{border-top:1px solid var(--lijn)}
+.bronnengroep:last-child{border-bottom:1px solid var(--lijn)}
+.bronnengroep>summary{font-weight:700;padding-block:var(--s2)}
+.bronnengroep .bron{display:flex;margin:0 0 var(--s2) 1.125rem}
+
+/* eigen kleur voor een aparte omgeving (.lab): zelfde basis */
+.lab .labhero{background:var(--labblend);color:#fff}
+.labhero .kop-ic .ic{color:#fff}
+.ladder{list-style:none;padding:0;margin:0;display:grid;gap:0.375rem}
+.ladder li{display:grid;grid-template-columns:auto 1fr;gap:0.25rem 0.75rem;border-top:1px solid var(--lijn);padding:var(--s2) 0}
+.ladder li b{font-family:var(--kopletter)}.ladder li span{color:var(--mute);font-size:0.875rem}
+.ladder li:last-child{border-left-color:var(--lab-tekst)}
+/* Carrousel: één rij die je verschuift, met scroll-snap. Elke carrousel kiest zelf de breedte van haar kaarten. */
+.carousel{display:grid;grid-auto-flow:column;gap:1rem;overflow-x:auto;scroll-snap-type:x mandatory;scroll-padding:0;padding:0.25rem 2px 0.875rem;overscroll-behavior-x:contain}
+.carousel>*{scroll-snap-align:start}
+.onderzoeken.carousel{grid-auto-columns:minmax(17.5rem,calc((100% - 2rem)/3))}
+@container pagina (max-width:56.25rem){.onderzoeken.carousel{grid-auto-columns:minmax(16.25rem,calc((100% - 1rem)/2))}}
+@container pagina (max-width:35rem){.onderzoeken.carousel{grid-auto-columns:86%}}
+.carousel-kop{justify-content:space-between;align-items:flex-end;gap:1rem}
+.carousel-knoppen button{min-width:2.75rem;font-size:1.25rem;line-height:1}
+/* Onderzoekskaart: vaste opbouw, zodat alle kaarten even rustig ogen. */
+.onderzoek{gap:0.5rem}.onderzoek h3{margin:2px 0 0;font-size:1.25rem}
+.onderzoek .rij{min-height:1.75rem}
+.onderzoek .vraag{display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}
+.meer{align-self:flex-start;background:none;border:0;padding:0;font:600 0.9375rem Inter,sans-serif;color:var(--lab-tekst);text-decoration:underline;text-underline-offset:0.1875rem;cursor:pointer;min-height:2.25rem}
+.aanbiedingen{margin-top:auto;display:grid;gap:0.375rem;padding-top:0.75rem;border-top:1px solid var(--lijn)}
+.aanbod{display:flex;align-items:center;gap:0.375rem;min-height:2.75rem;padding:0.5rem 0.625rem;border-radius:0.625rem;font-size:0.875rem;font-weight:600;line-height:1.2}
+.aanbod svg{flex:none;width:1.125rem;height:1.125rem}
+.aanbod.aan{background:var(--lab);color:#fff;text-decoration:none;border:1.5px solid var(--lab)}
+.aanbod.aan:hover{filter:brightness(1.12)}
+.aanbod.uit{border:1.5px dashed var(--lijn);color:color-mix(in srgb,currentColor 55%,transparent);font-weight:500}
+/* Pop-up met details */
+.lijndialoog{max-width:min(35rem,calc(100% - 2rem));border:0;border-radius:var(--r);padding:1.625rem;background:var(--kaart);color:inherit;box-shadow:0 1.25rem 3.75rem rgb(0 0 0/.3)}
+.lijndialoog::backdrop{background:rgb(10 20 30/.55)}
+.lijndialoog>div{display:flex;flex-direction:column;gap:0.625rem}.lijndialoog p{margin:0}.lijndialoog h2{margin:0}
+.lijndialoog .vraag{font:600 1.0625rem/1.35 var(--kopletter);color:var(--lab-tekst)}
+.lijndialoog .sluit{position:absolute;top:0.625rem;right:0.75rem;width:2.75rem;height:2.75rem;border:0;background:none;font-size:1.75rem;line-height:1;color:inherit;cursor:pointer}
+.onderzoek{background:var(--kaart);border:1.5px solid var(--lijn);border-radius:var(--r);padding:1.375rem;display:flex;flex-direction:column;gap:0.375rem}
+.onderzoek .vraag{font:600 1.0625rem/1.35 var(--kopletter);color:var(--lab-tekst);margin:0}
+.onderzoek p{margin:0}
+.lab .chip .ic{color:var(--lab-tekst)}
+.lab .seg{border-color:var(--lab-tekst)}.lab .seg button[aria-pressed=true]{background:var(--lab)}
+.keten{list-style:none;padding:0;margin:0.5rem 0 1.75rem;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:0.75rem;counter-reset:k}
+@container pagina (max-width:56.25rem){.keten{grid-template-columns:minmax(0,1fr)}}
+.schakel{background:var(--kaart);border:1.5px solid var(--lijn);border-radius:0.875rem;padding:1rem;display:flex;flex-direction:column;gap:0.375rem;position:relative}
+.schakel h3{font-size:0.9375rem;color:var(--mute);margin:0}.schakel h3::before{counter-increment:k;content:counter(k) ". "}
+.schakel .waarde{font:800 1.5rem/1.1 var(--kopletter)}
+.schakel p{margin:0;font-size:0.875rem}
+.schakel .balk i,.cluster .balk i{background:linear-gradient(90deg,var(--blauw),var(--lab))}
+.schakel.ontbreekt{border-style:dashed;background:transparent}.schakel.ontbreekt .waarde{color:var(--accent-tekst);font-size:1.1875rem}
+.x-uitleg{margin-top:0.625rem}
+
+/* voet */
+footer{background:light-dark(#14302c,#08100e);color:#dbe5e2}
+.voet{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(13.125rem,100%),1fr));gap:1.5rem}
+.voet b{display:block;margin-bottom:0.375rem;color:#fff}.voet>div>a,.voet>div>span{display:block;padding:0.1875rem 0}.voet .klein{color:#b4c4bf}
+.voet .logo{color:#fff}
+.balk i{transition:width .5s}
+
+/* ---------- Teken: echt contact ---------- */
+.vorm.kan{border-color:var(--blauw-tekst)}.vorm .btn{align-self:flex-start}
+.contactnoot{margin:var(--s3) 0 var(--s4);font-weight:600}
+
+/* ---------- Opvolging: observatorium en soorten grenzen ---------- */
+.observatorium{list-style:none;padding:0;margin:0;display:grid;gap:0.625rem}
+.observatorium li{display:flex;gap:0.875rem;align-items:flex-start;border-top:1px solid var(--lijn);padding:var(--s2) 0}
+.observatorium li.nu{border-color:var(--kleur-tekst);box-shadow:inset 0 0 0 1px var(--kleur-tekst);background:var(--kaart)}
+.observatorium li>div{display:flex;flex-direction:column;gap:2px}.observatorium b{font:700 1.0625rem var(--kopletter)}
+.observatorium a{font-weight:600;display:inline-flex;align-items:center;gap:0.25rem;min-height:2rem}
+.observatorium li:not(.nu) .pnr{opacity:.55}
+.soort{display:inline-block;font-size:0.75rem;font-weight:700;padding:2px 0.5rem;border-radius:62.4375rem;border:1px solid currentColor;vertical-align:middle;white-space:nowrap}
+.soort-wettelijk{color:var(--kleur-tekst)}.soort-eigen{color:var(--blauw-tekst);border-style:dashed}
+.soorten{display:flex;flex-wrap:wrap;gap:0.375rem 1.5rem;margin:0 0 1.125rem}.soorten p{margin:0;font-size:0.9062rem}
+/* Bord: één baan per groep, één kaart per vereiste. Een kaart is hier een taak die van "nog te doen" naar "gedaan" gaat;
+   daarom een kader, ook al klik je er niet op (zie de component Bord in design/). */
+.bord{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--s3);align-items:start;margin-top:var(--s3)}
+@container pagina (max-width:56.25rem){.bord{grid-template-columns:minmax(0,1fr)}}
+.baan{background:var(--zacht);border-radius:var(--r);padding:var(--s2)}
+.baan-kop{display:flex;align-items:center;gap:var(--s1);padding:var(--s1) var(--s1) var(--s2)}
+.baan-kop h3{font-size:1.0625rem;margin:0;flex:1}.baan-kop .ic{width:1.25rem;height:1.25rem;color:var(--mute)}.baan-kop .teller{font-size:0.8125rem;color:var(--mute);white-space:nowrap}
+.bordkaarten{list-style:none;margin:0;padding:0;display:grid;gap:var(--s1)}
+.bordkaart{background:var(--kaart);border:1px solid var(--lijn);border-radius:0.75rem;padding:var(--s2) var(--s3) var(--s2);display:grid;gap:0.375rem;align-content:start}
+.bordkaart .boven-rij{display:flex;justify-content:space-between;align-items:center;gap:var(--s1);flex-wrap:wrap}
+.bordkaart b{font:600 0.9688rem/1.35 var(--kopletter)}.bordkaart p{margin:0;font-size:0.9062rem;color:var(--mute)}
+.bordkaart .bron{margin-top:2px}
+.eigen-afspraken{margin-top:var(--s5)}.eigen-afspraken>p{margin-bottom:var(--s3)}
+.eigen-afspraken .evenwichtig{gap:var(--s2) var(--s3)}
+.eigen-afspraken .soort{display:none}
+
+/* ---------- Programma: ontwerpvoorstellen en ondersteunende systemen ---------- */
+.pijler-detail .voorstel{display:grid;gap:0.5rem;margin-top:0.5rem}.pijler-detail .voorstel p{margin:0}
+.pijler-detail .voorstel ul{margin:0;padding-left:1.1em;font-size:0.9375rem}
+.s-ontwerp{color:var(--blauw-tekst)}
+.systeem{display:inline-flex;align-items:center;gap:0.375rem;font-size:0.875rem;font-weight:600;padding:0.3125rem 0.75rem;border-radius:62.4375rem;border:1px solid var(--lijn);background:var(--zacht)}
+.systeem .ic{width:1.0625rem;height:1.0625rem;color:var(--blauw-tekst)}
+.systeem small{font-weight:400;color:var(--mute);font-size:0.7812rem}
+
+/* Ontvouwen ademt, voor elke uitklapper: hij opent op een teug in en sluit op een langere teug uit.
+   Een pijltje wijst naar rechts en draait mee naar beneden. Wie minder beweging vraagt, ziet de inhoud meteen. */
+details>summary{display:block;list-style:none;cursor:pointer;padding-left:1.125rem;text-indent:-1.125rem}
+details>summary::-webkit-details-marker{display:none}
+details>summary::before{content:"";display:inline-block;width:0.4375rem;height:0.4375rem;margin:0 0.5625rem 0 0.125rem;vertical-align:0.1em;border-right:1.5px solid currentColor;border-bottom:1.5px solid currentColor;transform:rotate(-45deg);transition:transform var(--teug-uit) var(--adem)}
+details[open]>summary::before{transform:rotate(45deg) translate(-0.125rem,-0.125rem);transition-duration:var(--teug-in)}
+@supports selector(::details-content){
+  details{interpolate-size:allow-keywords}
+  details::details-content{block-size:0;opacity:0;overflow-y:clip;transition:block-size var(--teug-uit) var(--adem),opacity var(--teug-uit) var(--adem),content-visibility var(--teug-uit) allow-discrete}
+  details[open]::details-content{block-size:auto;opacity:1;transition-duration:var(--teug-in)}
+}
+@supports not selector(::details-content){details[open]>:not(summary){animation:verschijn var(--teug-in) var(--adem) both}}
+/* Uitklapper: ruimte volgens het ritme, erboven en eronder, zodat ze niet tegen wat volgt aan plakt. */
+details.verder{margin:var(--s4) 0 var(--s3);border:1.5px solid var(--lijn);border-radius:0.75rem;padding:0 var(--s3);background:var(--kaart)}
+details.verder~.klein{margin-bottom:var(--s2)}
+details.verder>summary{font:700 0.9688rem var(--kopletter);padding-block:var(--s2);min-height:2.75rem;box-sizing:border-box}
+details.verder[open]{padding-bottom:var(--s3)}
+.ontslot{font:700 clamp(1.125rem,2vw,1.375rem)/1.35 var(--kopletter);margin:1.5rem 0 0;color:var(--accent-tekst);max-width:none}
+.sysvannaar{margin-top:var(--s3);border-top:1px solid var(--lijn);padding-top:var(--s2)}
+.sysvannaar p{margin:0 0 0.375rem}.sysvannaar .klein{text-transform:uppercase;letter-spacing:.06em;font-weight:700;font-size:0.75rem}
+#stArtikels .principe{scroll-margin-top:7.5rem}
+
+/* ---------- Onthaal: de eerste pagina, vanuit de vragen van een bezoeker (config/onthaal.js) ----------
+   Ze begint in het licht van de pagina: de wereld van de bezoeker. Aan het einde kantelt het veld naar de
+   groenblauwe overgang van de partij: onze wereld, met de vier pijlers als poorten. */
+.onthaalhero h1{font-size:clamp(2.25rem,5vw,3.75rem);line-height:1.04;max-width:16ch;margin-top:var(--s3)}
+.onthaalhero .lead{font-size:clamp(1.125rem,1.6vw,1.375rem);max-width:36rem;color:var(--mute);margin-bottom:var(--s2)}
+/* De merkzin: klein en vast, in het groen, met de abrikozen kern zoals een bovenschrift. */
+.merkzin{font:700 clamp(1rem,1.3vw,1.125rem) var(--kopletter);color:var(--kleur-tekst);margin:0 0 var(--s4)}
+@container pagina (min-width:64rem){
+  /* Schermritme zonder klassen: elke sectie van het onthaal neemt minstens één scherm in (onder kop en
+     subnavigatie), met de inhoud in het midden. Wat langer is, groeit gewoon door. Zie component Schermsectie. */
+  .onthaal>.band:not(.sub,.onthaalhero,.kantel){min-height:calc(100svh - var(--kop) - var(--sub-actief));display:grid;align-content:center;padding-block:calc(var(--lucht) * 2)}  /* de rand van een scherm: 2 × lucht, ook relatief */
+  .onthaal>.band:not(.sub,.onthaalhero,.kantel)>.wrap{width:100%}
+  .onthaalhero{min-height:calc(100svh - var(--kop) - var(--subnav,3.3125rem) - var(--piek));display:grid;align-content:center;padding-block:var(--s4)}
+  .onthaalhero>.wrap{width:100%}
+}
+
+/* De hero begint bij één mens: een warme stip met zachte kringen die rustig ademen. Het geheel komt aan het einde. */
+.onthaal-held{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,18rem);gap:var(--s5);align-items:center}
+.eenmens{width:100%;height:auto;overflow:visible}
+.eenmens circle{fill:none;stroke:var(--kleur-tekst);stroke-width:1;transform-origin:center;transform-box:fill-box}
+.eenmens .kring1{opacity:.35}.eenmens .kring2{opacity:.2}.eenmens .kring3{opacity:.1}
+.eenmens .stip{fill:var(--accent);stroke:none}
+.eenmens .kring1,.eenmens .kring2,.eenmens .kring3{animation:luister calc(var(--inademen) + var(--uitademen)) var(--adem) infinite}
+.eenmens .kring2{animation-delay:var(--teug-vlug)}.eenmens .kring3{animation-delay:calc(2 * var(--teug-vlug))}
+@keyframes luister{0%,100%{scale:1}40%{scale:1.06}}
+@container pagina (max-width:53.75rem){.onthaal-held{grid-template-columns:minmax(0,1fr)}.eenmens{display:none}}
+
+
+/* Aanhef: de vaste opening van een sectie, naar het voorbeeld van Stap binnen. Een klein bovenschrift, een grote
+   titel, een korte beschrijving van hooguit 36rem, en dan de inhoud over de volle breedte. Een richtlijn, geen mal:
+   een sectie met een beeld ernaast (Een ander perspectief) zet de aanhef in haar tekstkolom. */
+/* Lucht: één maat die meegroeit met de schermhoogte (4svh, tussen 21 en 55 pixels). Alle afstanden in een sectie
+   zijn er een vaste verhouding van, zodat de onderdelen tegenover elkaar en tegenover het scherm in verhouding blijven:
+     aanhef → inhoud      1,5 × lucht   (de opening ademt het ruimst)
+     blok → blok          1 × lucht     (de vlakken, de slotzin, de doorgang)
+     blok → kleine noot   0,5 × lucht   (een noot hoort bij wat erboven staat)
+   binnen de aanhef: bovenschrift → titel 0,5 ×, titel → beschrijving 0,6 ×, beschrijving → wat volgt 0,5 ×. */
+.onthaal{--lucht:clamp(var(--s3),4svh,var(--s5))}
+.onthaal>.band:not(.sub,.onthaalhero)>.wrap:not(.twee)>*{margin-block:0}
+.onthaal>.band:not(.sub,.onthaalhero)>.wrap:not(.twee)>*+*{margin-top:var(--lucht)}
+.onthaal>.band:not(.sub,.onthaalhero)>.wrap:not(.twee)>.aanhef+*{margin-top:calc(var(--lucht) * 1.5)}
+.onthaal>.band:not(.sub,.onthaalhero)>.wrap:not(.twee)>.klein{margin-top:calc(var(--lucht) * .5)}
+/* Rasters binnen een sectie: zolang er kolommen naast elkaar staan, ademen de rijen met dezelfde lucht. Gestapeld
+   op een smal scherm houden ze hun vaste afstand: daar zou de lucht de vlakken uit elkaar trekken. */
+@container pagina (min-width:51.25rem){.onthaal :is(.richtingen,.kring,.herkenbaar){row-gap:var(--lucht)}}
+.aanhef .boven{margin-bottom:calc(var(--lucht, var(--s3)) * .5)}
+.aanhef h2{font-size:clamp(1.75rem,3.4vw,2.75rem);line-height:1.08;max-width:24ch;margin-bottom:calc(var(--lucht, var(--s3)) * .6)}
+.aanhef .lead,.aanhef>div>p{max-width:36rem}
+.aanhef .lead{font-size:clamp(1.0625rem,1.4vw,1.25rem);color:var(--mute);margin-bottom:calc(var(--lucht, var(--s3)) * .5)}
+.aanhef>:last-child,.aanhef>div>:last-child{margin-bottom:0}
+/* Een aanhef in een kolom naast een beeld (Een ander perspectief): dezelfde verhouding naar wat volgt. */
+.twee .aanhef{margin-bottom:calc(var(--lucht, var(--s3)) * 1.5)}
+/* Lopende tekst onder een aanhef: in kolommen, zodat ze de breedte benut zonder lange regels. */
+.kolommen{columns:3 17rem;column-gap:var(--s4)}
+.kolommen p:last-child{margin-bottom:0}
+.kolommen p{break-inside:avoid;margin-top:0}
+
+/* 2. Vijf herkenbare ervaringen: leestekst in een zacht vlak, drie en twee, evenwichtig. */
+.herkenbaar{list-style:none;padding:0;margin:0;gap:var(--s3)}
+.herkenbaar li{display:flex;flex-direction:column;gap:var(--s1);background:color-mix(in srgb,var(--kleur-tekst) 6%,transparent);border-radius:var(--r);padding:var(--s3)}
+.herkenbaar b{font:700 1.1875rem/1.25 var(--kopletter)}
+.herkenbaar p{margin:0;color:var(--mute);font-size:0.9375rem}
+
+/* 6. De aanpak: stappen die rondgaan. Een lijn erboven verbindt ze; de laatste wijst terug naar de eerste. */
+.kring{list-style:none;padding:0;margin:0 0 var(--s4);display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:var(--s3)}
+.kring li{display:flex;flex-direction:column;gap:var(--s1);border-top:2px solid var(--lijn);padding-top:var(--s3);position:relative}
+.kring li::before{content:"";position:absolute;top:-0.375rem;left:0;width:0.625rem;height:0.625rem;border-radius:50%;background:var(--accent)}
+.kring li:last-child::after{content:"↺";position:absolute;top:-0.875rem;right:0;font-size:1.125rem;line-height:1;color:var(--accent-tekst);background:var(--bg);padding-left:0.25rem}
+.kring .ic{width:1.875rem;height:1.875rem;color:var(--kleur-tekst)}
+.kring b{font:700 1.1875rem var(--kopletter)}.kring p{margin:0;font-size:0.9375rem}
+@container pagina (max-width:56.25rem){.kring{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@container pagina (max-width:30rem){.kring{grid-template-columns:minmax(0,1fr)}}
+
+/* 5. Drie nuances bij het kantelpunt, boven de tekst: elk een zacht vlak met twee regels, de kern en wat ze afbakent.
+   De vlakken delen hun rijen (subgrid): even hoog, en de tweede regels op één lijn, ook als een kern omloopt.
+   Ze horen bij de aanhef: dichter bij de kop dan bij de tekst eronder. */
+.nuances{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--s3)}
+.nuances li{display:grid;grid-row:span 2;grid-template-rows:subgrid;row-gap:0.25rem;background:color-mix(in srgb,var(--kleur-tekst) 6%,transparent);border-radius:var(--r);padding:var(--s3);font-size:1.0625rem;line-height:1.4}
+.nuances b{font-family:var(--kopletter);font-weight:700}.nuances span{color:var(--mute)}
+@container pagina (max-width:51.25rem){.nuances{grid-template-columns:minmax(0,1fr)}}
+#kantelpunt>.wrap>.aanhef+.nuances{margin-top:var(--lucht,var(--s4))}
+#kantelpunt>.wrap>.nuances+.kolommen{margin-top:calc(var(--lucht,var(--s4)) * 1.5)}
+
+/* 3. Waar geloven we in: de kleur per domein en het voorbeeld, in de uitklapper. */
+/* De domeinen nemen samen één kolom zo breed als het langste woord: zo houden de omschrijvingen hun regel. */
+.kleurlijst{margin:0;display:grid;grid-template-columns:max-content minmax(0,1fr);column-gap:var(--s2)}
+.kleurlijst>div{grid-column:1/-1;display:grid;grid-template-columns:subgrid;align-items:baseline;border-top:1px solid var(--lijn);padding:var(--s2) 0}
+.kleurlijst dt{font:700 0.9375rem var(--kopletter)}.kleurlijst dd{margin:0}
+@container pagina (max-width:30rem){.kleurlijst{grid-template-columns:minmax(0,1fr)}.kleurlijst>div{grid-template-columns:minmax(0,1fr);gap:0.125rem}}
+.voorbeeld{margin-top:var(--s5);padding-top:var(--s4);border-top:1px solid var(--lijn)}
+.voorbeeld h3{margin-top:0}.voorbeeld .pijnslot{margin-top:var(--s2)}
+.voorbeeld details.verder{align-self:start;margin-top:0}
+.voorbeeld .nietlijst li:first-child{border-top:0;padding-top:0}
+/* 8. Uitnodiging: kaarten, want je kan er iets doen. */
+.meedoen{grid-template-columns:repeat(auto-fit,minmax(min(13rem,100%),1fr));gap:var(--s3);margin-top:0}
+.meedoen .vorm{padding:var(--s3);gap:var(--s1)}
+.meedoen .vorm>.ic{width:1.875rem;height:1.875rem;color:var(--kleur-tekst)}
+.meedoen .vorm p{font-size:0.9375rem}.meedoen .status{margin-top:auto}.meedoen .btn{margin-top:var(--s1)}
+
+/* 2 en 5: een slotzin onder vlakken krijgt ruimte. */
+#nodig .pijnslot{margin-top:var(--s4)}
+.kring.zes{grid-template-columns:repeat(3,minmax(0,1fr));row-gap:var(--s4)}
+.kring.zes li:nth-child(3)::after{content:none}
+@container pagina (max-width:56.25rem){.kring.zes{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@container pagina (max-width:30rem){.kring.zes{grid-template-columns:minmax(0,1fr)}}
+
+/* 3. Zes richtingen: één woord groot, wat het niet wordt eronder, en de chip van het principe waarop het steunt. */
+.richtingen{list-style:none;padding:0;margin:0 0 var(--s2);display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--s3)}
+.richtingen li{display:flex;flex-direction:column;align-items:flex-start;gap:0.25rem;border-top:2px solid var(--kleur-tekst);padding-top:var(--s2)}
+.richtingen b{font:700 clamp(1.25rem,2vw,1.5rem) var(--kopletter)}
+.richtingen span{color:var(--mute);margin-bottom:var(--s1)}
+@container pagina (max-width:51.25rem){.richtingen{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@container pagina (max-width:26rem){.richtingen{grid-template-columns:minmax(0,1fr)}}
+#geloven details.verder h3{margin-top:var(--s3)}#geloven details.verder .voorbeeld h3{margin-top:0}  /* het voorbeeld opent zelf met lucht en een lijn */
+#geloven .afvink span{font-size:0.9688rem}
+/* Lichte lijsten (.twee.licht): twee kolommen naast elkaar die niet rij per rij op elkaar mappen. Elk houdt zijn
+   eigen ritme; ze delen alleen de opvulling, zodat ze samen beginnen en even ademen. Geen lijnen tussen de rijen:
+   lucht scheidt ze. Eén lijn onder een kop die een lijst opent. */
+.twee.licht h3:has(+:is(ul,dl)){border-bottom:1px solid var(--lijn);padding-bottom:var(--s2);margin-bottom:var(--s1)}
+.twee.licht :is(.afvink li,.kleurlijst>div,.nietlijst li){border-top:0;padding:var(--s1) 0}
+.twee.licht .nietlijst{gap:0}.twee.licht .nietlijst li:first-child{padding-top:0}
+
+/* 4. Een ander perspectief: de Constellatie op licht, zonder links; ook op mobiel, want ze is het beeld van de sectie. */
+.samenhangband{align-items:center;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr)}
+@container pagina (max-width:51.25rem){.samenhangband{grid-template-columns:minmax(0,1fr)}}
+.constellatie.samenhang{color:var(--kleur-tekst);max-width:40rem}
+.constellatie.samenhang text{fill:var(--ink)}
+.constellatie.samenhang .verbindingen line{stroke:var(--kleur-tekst)}
+.constellatie.samenhang .chaosnaam{fill:var(--kleur-tekst);font-size:1.5rem}
+.constellatie.samenhang .naam{font-size:1.25rem}.constellatie.samenhang .kern{font-size:0.9375rem}
+@container pagina (max-width:40rem){.constellatie.samenhang{display:block}}
+.constellatie.samenhang .verbindingen line{animation:samenhang 12s linear infinite}
+@keyframes samenhang{to{stroke-dashoffset:-90}}
+/* Trekken (Trekbaar in js/constellatie.js): alleen de knopen vangen de aanraking, de pagina blijft scrollen.
+   Het onderschrift staat stil onder het beeld; de knop Beginstand houdt zijn plaats en ademt in zodra er iets verschoven is. */
+.trekveld{margin:0;display:grid;justify-items:center;gap:var(--s2);min-width:0}
+.trekveld figcaption{text-align:center}
+.constellatie.trekbaar .knoop{cursor:grab;touch-action:none;-webkit-user-select:none;user-select:none}
+.constellatie.trekbaar .knoop.trekt{cursor:grabbing}
+.terugzet{border:0;background:none;padding:0 0 0 var(--s1);font:inherit;color:var(--kleur-tekst);text-decoration:underline;text-underline-offset:.2em;cursor:pointer;transition:opacity var(--teug-in) var(--adem),visibility 0s}
+.terugzet[hidden]{display:inline;visibility:hidden;opacity:0;transition:opacity var(--teug-uit) var(--adem),visibility 0s linear var(--teug-uit)}
+
+/* 7. Het menselijke verhaal: een carrousel van veertien kolommen. Bovenaan de shot uit het storyboard, in een zacht
+   vlak; eronder, op dezelfde breedte, het stuk leven dat hij draagt, zonder vlak, onder een dunne groene lijn. Beide
+   lagen schuiven samen. Subgrid houdt de twee rijen over alle kolommen even hoog, zodat de lijnen doorlopen.
+   De volgende kolom piept altijd binnen; de knoppen staan rechts onder de rij. */
+.carrousel-veld{display:grid;gap:var(--s2)}
+.carrousel-veld .carousel-knoppen{justify-content:flex-end}
+.shots.carousel{--kolom:max(15rem,calc((100% - var(--s3)) / 2.2));list-style:none;margin:0;grid-template-rows:auto auto;grid-auto-columns:var(--kolom);column-gap:var(--s3);row-gap:0;scroll-behavior:smooth}
+.shots li{grid-row:span 2;display:grid;grid-template-rows:subgrid;row-gap:var(--s2)}
+.shots .shot{display:flex;flex-direction:column;gap:var(--s3);min-height:12rem;background:color-mix(in srgb,var(--kleur-tekst) 6%,transparent);border-radius:var(--r);padding:var(--s3) var(--s4) var(--s4) var(--s3)}
+.shots .mijn{display:flex;flex-direction:column;gap:var(--s1);border-top:2px solid var(--kleur-tekst);padding:var(--s2) var(--s4) 0 0}
+.shots .mijn h3+p{margin-top:var(--s1)}
+.shotnr{font:600 0.875rem var(--kopletter);color:var(--accent-tekst);font-variant-numeric:tabular-nums}.shotnr span{color:var(--mute);font-weight:500}
+.mijn .shotnr{color:var(--kleur-tekst)}
+.shots .shot p{font:600 clamp(1.1875rem,1.7vw,1.4375rem)/1.35 var(--kopletter);margin:0}
+.shots .mijn h3{font:700 1.1875rem/1.3 var(--kopletter);margin:0}
+.shots .mijn p{font-size:1rem;line-height:1.6;margin:0;max-width:none}
+.shots .mijn p+p{margin-top:var(--s1)}
+@container pagina (max-width:40rem){.shots.carousel{--kolom:82%}.shots .shot{min-height:10rem;padding:var(--s3)}}
+/* Het kantelpunt (Terugkeren naar mezelf): een bredere kolom (1,3 ×, gezet door js/onthaal.js), en binnenin meer lucht:
+   ruimere marges, regels en alinea's. Geen kader en geen andere kleur: het moment valt op door stilte. */
+.shots li.kantelpunt .shot{padding-inline:var(--s5)}
+.shots li.kantelpunt .mijn{padding-inline:var(--s5) var(--s4)}
+.shots li.kantelpunt .mijn p{line-height:1.85}
+.shots li.kantelpunt .mijn p+p{margin-top:var(--s3)}
+@container pagina (max-width:40rem){.shots li.kantelpunt .shot,.shots li.kantelpunt .mijn{padding-inline:var(--s3)}}
+/* Een slotzin staat op zichzelf: groter, met ruimte ervoor en niets erna. */
+.shots .mijn .slotzin,.verhaaldialoog .slotzin{font:600 1.375rem/1.35 var(--kopletter);color:var(--kleur-tekst);margin-top:var(--s4)}
+.shots .mijn .doorgang{margin:var(--s1) 0 0}
+/* Lees verder: een uitnodiging zoals de doorgang, met een chevron die naar rechts wijst. Opent het hele moment. */
+.leesverder{align-self:flex-start;display:inline-flex;align-items:center;gap:var(--s1);margin:var(--s1) 0 0 calc(-1 * var(--s2));padding:var(--s1) var(--s2);border:0;border-radius:62.4375rem;background:none;font:600 0.9375rem var(--kopletter);color:var(--kleur-tekst);cursor:pointer;transition:background var(--teug-uit) var(--adem)}
+.leesverder:hover,.leesverder:focus-visible{background:var(--zacht);transition-duration:var(--teug-vlug)}
+.leesverder .chevron{width:0.4375rem;height:0.4375rem;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(-45deg);transition:transform var(--teug-uit) var(--adem)}
+.leesverder:hover .chevron,.leesverder:focus-visible .chevron{transform:rotate(-45deg) translate(0.125rem,0.125rem);transition-duration:var(--teug-vlug)}
+.verhaaldialoog{max-width:min(38rem,calc(100% - 2rem));max-height:calc(100svh - 4rem)}
+.verhaaldialoog>div{gap:var(--s2)}
+.verhaaldialoog .vraag{color:var(--ink);font-size:1.1875rem;margin-bottom:var(--s2)}
+.verhaaldialoog .mijnlabel{color:var(--kleur-tekst);border-top:2px solid var(--kleur-tekst);padding-top:var(--s2)}
+.verhaaldialoog h2{font-size:1.5rem}
+.verhaaldialoog p{line-height:1.6}
+
+/* 8. Twee duidelijke wegen onder de uitnodiging. */
+.uitnodiging{margin-top:var(--s4)}
+
+/* Het kantelpunt: het veld kantelt van het licht van de pagina naar de groenblauwe overgang, als een vlak
+   dat rechtsonder opstaat en het scherm vult. De spiraal draait mee in; daarna verschijnt de tekst.
+   Zonder scrollgedreven animatie, of wie minder beweging vraagt: meteen de eindtoestand. */
+/* overflow:clip, niet hidden: hidden maakt de band zelf tot scrollcontainer, en dan volgt de tijdlijn de band in plaats van de pagina. */
+.kantel{position:relative;isolation:isolate;overflow:clip;color:#fff;min-height:calc(100svh - var(--kop) - var(--sub-actief,0px));display:grid;align-content:center}
+.kantel::before{content:"";position:absolute;inset:0;z-index:-1;background:var(--blend)}
+.kantel>.wrap{width:100%}
+.kantel .aanhef h2{font-size:clamp(2rem,4vw,3.25rem);line-height:1.05;max-width:none}
+.kantel .aanhef .lead{color:rgb(255 255 255/.88)}
+.kantel .boven{color:rgb(255 255 255/.85)}
+.kantel-spiraal{position:absolute;right:-6vw;top:50%;width:clamp(18rem,52vw,52rem);height:auto;translate:0 -50%;opacity:.14;pointer-events:none;z-index:-1}
+.kantel-spiraal path{fill:none;stroke:#fff;stroke-width:1.2}
+.poorten{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:var(--s2)}
+.poorten a{display:flex;flex-direction:column;gap:0.25rem;height:100%;background:rgb(255 255 255/.1);border-radius:var(--r);padding:var(--s3);color:#fff;text-decoration:none;transition:background var(--uitademen) var(--adem)}
+.poorten a:hover,.poorten a:focus-visible{background:rgb(255 255 255/.18);transition-duration:var(--teug-vlug)}
+.poorten .ic{width:1.875rem;height:1.875rem;color:var(--accent);margin-bottom:var(--s1)}
+.poorten b{font:700 1.1875rem var(--kopletter)}.poorten span{font-size:0.9375rem;color:rgb(255 255 255/.8)}
+@container pagina (max-width:56.25rem){.poorten{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@container pagina (max-width:26rem){.poorten{grid-template-columns:minmax(0,1fr)}}
+@supports (animation-timeline:view()){
+  .kantel::before{animation:kantel-veld linear both;animation-timeline:view();animation-range:entry 0% cover 50%}
+  .kantel-spiraal{animation:kantel-spiraal linear both;animation-timeline:view();animation-range:entry 20% cover 55%}
+  .kantel>.wrap{animation:kantel-in linear both;animation-timeline:view();animation-range:cover 42% cover 54%}
+}
+@keyframes kantel-veld{
+  from{clip-path:polygon(0 100%,100% 100%,100% 100%,0 100%)}
+  45%{clip-path:polygon(0 100%,100% 45%,100% 100%,0 100%)}
+  to{clip-path:polygon(0 0,100% 0,100% 100%,0 100%)}}
+@keyframes kantel-spiraal{from{opacity:0;rotate:-120deg;scale:.55}to{opacity:.14;rotate:0deg;scale:1}}
+@keyframes kantel-in{from{opacity:0;translate:0 1.5rem}to{opacity:1;translate:0 0}}
+/* ---------- Invullen: wat tussen {{ en }} staat, is nog in te vullen (js/invullen.js) ----------
+   Een gestippelde markering in het accent, zodat je ziet wat nog open is. Verdwijnt vanzelf zodra alles is ingevuld. */
+mark.invullen{background:color-mix(in srgb,var(--accent) 16%,transparent);color:inherit;border-radius:.2em;padding:0 .15em;
+  outline:1px dashed color-mix(in srgb,var(--accent) 70%,transparent);outline-offset:1px;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+.donker mark.invullen,.hero mark.invullen,.onthaalhero mark.invullen,.kantel mark.invullen{background:color-mix(in srgb,var(--accent) 30%,transparent)}

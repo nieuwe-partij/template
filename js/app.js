@@ -1,0 +1,308 @@
+/*
+ * Gedrag van de site: identiteit toepassen, de drie pijlers tekenen, routing.
+ * Het onthaal en de subpagina's tekenen zichzelf (js/onthaal.js, js/subpaginas.js).
+ * Alle inhoud komt uit config.js, config/*.js en data/*.js.
+ */
+{
+const alle = sel => document.querySelectorAll(sel);
+
+/* ---------- 1. Identiteit ---------- */
+pasIdentiteitToe(PARTIJ);
+alle('[data-status]').forEach(e => e.textContent = e.closest('.badge') ? 'Partij ' + PARTIJ.status : PARTIJ.status);
+alle('[data-motto]').forEach(e => e.textContent = PARTIJ.motto);
+/* Vaste plekken in index.html: data-tekst="CONSTANTE.pad" haalt de tekst uit een vrij document (config/contract.js). */
+alle('[data-tekst]').forEach(e => { const [naam, ...pad] = e.dataset.tekst.split('.'); e.textContent = pad.reduce((o, k) => o?.[k], DOCUMENT[naam]) ?? ''; });
+document.querySelector('meta[name=description]').content = PARTIJ.beschrijving;
+document.querySelector('meta[property="og:title"]').content = PARTIJ.naam;
+document.querySelector('meta[property="og:description"]').content = PARTIJ.beschrijving;
+/* Een datum die nog {{…}} is, blijft staan zoals hij is: zo zie je dat hij nog in te vullen is. */
+const nagekeken = /^\d{4}-\d{2}(-\d{2})?$/.test(PARTIJ.laatsteActualisatie) ? datum(PARTIJ.laatsteActualisatie) : PARTIJ.laatsteActualisatie;
+alle('[data-actueel]').forEach(e => e.textContent = nagekeken);
+alle('#logoMerk,[data-logo-merk]').forEach(e => {
+  if (PARTIJ.logo) e.innerHTML = `<img src="${esc(PARTIJ.logo)}" alt="">`; else e.textContent = PARTIJ.initiaal;
+});
+const mailto = PARTIJ.contact ? 'mailto:' + PARTIJ.contact : null;
+if (mailto) {
+  alle('[data-contact]').forEach(e => e.innerHTML = `<a href="${esc(mailto)}">${esc(PARTIJ.contact)}</a>`);
+  alle('[data-contact-link]').forEach(e => e.href = mailto);
+  alle('[data-contact-noot]').forEach(e => e.hidden = false);
+}
+if (TECHNIEK.privacyverklaring) alle('[data-privacy]').forEach(e => e.innerHTML = `<a href="${esc(TECHNIEK.privacyverklaring)}">Privacyverklaring</a>`);
+alle('[data-martine]').forEach(e => { e.href = BRONNEN[MARTINE_BRON].url; e.rel = 'noopener'; });
+alle('[data-bewijs]').forEach(e => { e.outerHTML = EvidenceReference(e.dataset.bewijs); });
+alle('[data-broncode]').forEach(e => e.href = TECHNIEK.broncode);
+alle('[data-licentie]').forEach(e => e.href = TECHNIEK.licentie);
+alle('[data-sjabloon]').forEach(e => e.href = TECHNIEK.sjabloon);
+vulIconen();
+
+/* Spiraalmotief: een gulden spiraal als achtergrond van de hero. */
+(() => {
+  const b = 0.30635, pts = [];
+  for (let t = 0; t < 4.2 * Math.PI; t += 0.05) { const r = 3 * Math.exp(b * t); pts.push([200 + r * Math.cos(t), 200 + r * Math.sin(t)]); }
+  const d = 'M' + pts.map(p => p.map(v => v.toFixed(1)).join(' ')).join('L');
+  alle('#spiraalPad,[data-spiraal]').forEach(e => e.setAttribute('d', d));
+})();
+
+/* ---------- 2. Tellingen en kaart ---------- */
+let verkiezing = 'kamer';
+let gekozenKK = null;
+const telling = k => GEVERIFIEERD.stand[k] || 0;
+const drempel = k => KK[k][verkiezing];
+const actieveKK = () => Object.keys(KK).filter(drempel);
+
+/* Een gemeente uit de lijst, als [naam, kieskring]: de volle naam, of het eerste deel ervan (Amblève voor Amblève (Amel)). */
+const gemeenteVan = v => {
+  v = (v || '').trim().toLowerCase();
+  return GEMEENTEN.find(([n]) => n.toLowerCase() === v) || GEMEENTEN.find(([n]) => n.toLowerCase().split(/ \/ | \(/)[0] === v) || null;
+};
+const kieskringVan = v => gemeenteVan(v)?.[1] ?? null;
+
+const naarXY = ([lon, lat]) => [(lon - 2.5) * Math.cos(50.5 * Math.PI / 180) * 100, (51.55 - lat) * 100];
+const VORM = VORMEN.map(f => {
+  let d = '', sx = 0, sy = 0, c = 0;
+  f.polys.forEach(p => p.forEach(r => { d += r.map((pt, i) => { const [x, y] = naarXY(pt); sx += x; sy += y; c++; return (i ? 'L' : 'M') + x.toFixed(1) + ' ' + y.toFixed(1); }).join('') + 'Z'; }));
+  return { id: f.id, d, cx: sx / c, cy: sy / c };
+});
+const KADER = (() => {
+  let a = [1e9, 1e9, -1e9, -1e9];
+  VORMEN.forEach(f => f.polys.forEach(p => p[0].forEach(pt => { const [x, y] = naarXY(pt); a = [Math.min(a[0], x), Math.min(a[1], y), Math.max(a[2], x), Math.max(a[3], y)]; })));
+  return `${(a[0] - 4).toFixed(1)} ${(a[1] - 4).toFixed(1)} ${(a[2] - a[0] + 8).toFixed(1)} ${(a[3] - a[1] + 8).toFixed(1)}`;
+})();
+const LABEL = { BRU: [0, 1], VBR: [22, 2], WBR: [0, 4], OVL: [-2, 4], WVL: [2, 4], ANT: [4, 4] };
+const kort = n => n.replace('-Hoofdstad', '').replace('-Vlaanderen', '-Vl.').replace('-Brabant', '-Br.');
+const kleurVan = k => {
+  const g = drempel(k);
+  if (!g) return 'var(--k3)';
+  const t = telling(k);
+  if (t >= g) return 'var(--accent)';
+  if (!t) return 'var(--k0)';
+  return `color-mix(in srgb, var(--kleur) ${Math.round(25 + 75 * t / g)}%, var(--k0))`;
+};
+function tekenKaart(svg, metLabels) {
+  svg.setAttribute('viewBox', KADER);
+  svg.innerHTML = VORM.map(v => `<path d="${v.d}" data-k="${v.id}" fill="${kleurVan(v.id)}" class="${gekozenKK === v.id ? 'gekozen' : ''}"><title>${esc(KK[v.id].n)}: ${fmt(telling(v.id))}${drempel(v.id) ? ' van ' + drempel(v.id) : ' (n.v.t.)'}</title></path>`).join('') +
+    (metLabels ? VORM.map(v => { const o = LABEL[v.id] || [0, 0]; return `<text x="${(v.cx + o[0]).toFixed(1)}" y="${(v.cy + o[1]).toFixed(1)}" text-anchor="middle" class="${v.id === 'BRU' ? 's' : ''}">${esc(kort(KK[v.id].n))}</text>`; }).join('') : '');
+}
+const gehaald = () => actieveKK().filter(k => telling(k) >= drempel(k)).length;
+const totaalGeverifieerd = () => Object.values(GEVERIFIEERD.stand).reduce((s, n) => s + n, 0);
+
+/* ---------- 3. Programma ---------- */
+/* Principes als keuzevak: wat het principe betekent, een voorbeeld, en waar het in het programma terugkomt. */
+let gekozenPrincipe = PRINCIPES[0].id;
+function PrincipleDetail(p) {
+  const punten = PROGRAMMA.filter(pp => pp.principes.includes(p.id));
+  return `<div class="kop-ic">${icoon(p.icoon)}<h3>${esc(p.naam)}</h3></div><p class="definitie">${esc(p.betekenis)}</p>
+    <p class="bijschrift">Bijvoorbeeld</p><p>${esc(p.praktijk)}</p>
+    <h4>In ons programma</h4>
+    ${punten.length ? `<ul>${punten.map(pp => `<li><a href="#punt-${esc(pp.id)}">${esc(pp.titel)}</a></li>`).join('')}</ul>` : '<p>Een algemeen principe, niet aan één programmapunt gebonden.</p>'}`;
+}
+const toonPrincipe = Keuzevak($('principesRooster'), $('principeStapel'), PRINCIPES, p => p.id, p => PrincipleCard(p), PrincipleDetail, id => kiesPrincipe(id, false));
+const tekenPrincipes = () => toonPrincipe(gekozenPrincipe);
+function kiesPrincipe(id, scroll) {
+  gekozenPrincipe = id;
+  tekenPrincipes();
+  if (scroll) {
+    if (location.hash !== '#principes') history.pushState(null, '', '#principes');
+    const zelfde = $('programma').classList.contains('aan');
+    if (!zelfde) toonView('programma');
+    if (zelfde) glijd($('principes')); else $('principes').scrollIntoView();
+  }
+}
+document.addEventListener('click', e => { const c = e.target.closest('.chip[data-principe]'); if (c) kiesPrincipe(c.dataset.principe, true); });
+tekenPrincipes();
+$('pWaarom').innerHTML = PROGRAMMA_TEKST.waarom.map(t => `<p>${esc(t)}</p>`).join('');
+$('pNiet').innerHTML = PROGRAMMA_TEKST.niet.map(([w, m]) => `<li><b>${esc(w)}</b> ${esc(m)}</li>`).join('');
+$('verdedigLijst').innerHTML = VERDEDIGEN.map(v => `<li>${icoon('vink')}<a href="${esc(v.waar)}">${esc(v.tekst)}</a></li>`).join('');
+/* Programmapunten als keuzevak; een adres als #punt-<id> kiest dat punt. */
+const nrVan = pp => PROGRAMMA.indexOf(pp) + 1;
+const toonPijler = Keuzevak($('pijlerRooster'), $('pijlerStapel'), PROGRAMMA, pp => pp.id, pp => ProgrammeTile(pp, nrVan(pp)), pp => ProgrammeDetail(pp, nrVan(pp)), id => toonPijler(id));
+Vlakken($('pijlerStapel'), $('pijlerLagen'), 'uitdaging');
+const pijlerUitAdres = () => { const m = location.hash.match(/^#punt-(.+)$/); toonPijler(m && PROGRAMMA.some(pp => pp.id === m[1]) ? m[1] : PROGRAMMA[0].id); };
+addEventListener('hashchange', pijlerUitAdres);
+pijlerUitAdres();
+$('spanningen').innerHTML = SPANNINGEN.map(Tension).join('');
+document.querySelectorAll('[data-slot]').forEach(e => { e.innerHTML = SlotBand(SLOTEN[e.dataset.slot]); });
+
+function tekenHero() {
+  verkiezing = 'kamer';
+  tekenKaart($('heroKaart'), false);
+  const n = totaalGeverifieerd();
+  $('heroStand').textContent = n
+    ? `${fmt(n)} geverifieerde handtekeningen · ${gehaald()} van ${actieveKK().length} kieskringen boven de drempel`
+    : `Nog geen geverifieerde handtekeningen. 0 van ${actieveKK().length} kieskringen. Bekijk de stand →`;
+}
+
+/* ---------- 4. Teken ---------- */
+const kan = v => v.beschikbaar && (v.kanaal !== 'mail' || mailto);
+$('steunvormen').innerHTML = STEUNVORMEN.map(v => `<div class="vorm ${v.wettelijk ? 'wettelijk' : ''} ${kan(v) ? 'kan' : ''}"><b>${esc(v.titel)}</b><p>${metMartine(esc(v.uitleg))}</p><p class="klein">${esc(v.gewicht)}</p>${kan(v)
+  ? (v.kanaal === 'mail' ? `<a class="btn vol klein-btn" href="${esc(mailto)}" title="${esc(PARTIJ.contact)}">${icoon('pijl')}Stuur een e-mail</a>` : StatusIndicator('gedaan', 'Mogelijk'))
+  : StatusIndicator('open', 'Nog niet mogelijk')}</div>`).join('');
+
+/* Het paneel naast het formulier: de kieskring van de gekozen gemeente. Een andere kieskring ademt in (ademInhoud);
+ * de formulierkaart eromheen volgt de hoogte. */
+function kkPaneel(el, k) {
+  const g = k && KK[k].kamer, t = k && telling(k), link = k && MARTINE[k];
+  const html = !k ? `<span class="klein">Jouw kieskring</span><h2>Kies je gemeente</h2><p class="klein">Voor de Kamer zijn 200 tot 500 handtekeningen nodig per kieskring.</p>`
+    : `<span class="klein">Jouw kieskring</span><h2>${esc(KK[k].n)}</h2>
+    <span class="groot">${fmt(g)}</span><span>handtekeningen nodig voor de Kamer</span>
+    ${Balk(t, g, 'ruim')}
+    <p class="klein">${t ? `${fmt(t)} geverifieerd` : 'Nog geen geverifieerde handtekeningen.'} ${link ? `<a href="${esc(link)}" rel="noopener">Teken officieel in Martine</a>` : metMartine('Onze lijst staat nog niet in Martine.')}</p>`;
+  ademInhoud(el, html, { kader: false });
+}
+kkPaneel($('tPaneel'), null);
+
+const tGem = $('tGemeente');
+/* Eén gemeentekeuze voor elk gemeenteveld; elke suggestie toont haar kieskring. */
+Gemeentekeuze(tGem, n => KK[kieskringVan(n)]?.n);
+tGem.addEventListener('input', () => {
+  const k = kieskringVan(tGem.value);
+  kkPaneel($('tPaneel'), k);
+  ademTekst($('tGemInfo'), k ? `Je hoort bij de kieskring ${KK[k].n}.` : 'Uit je gemeente volgt je kieskring.');
+});
+
+/* Steunbelofte: naam, gemeente en handtekening volstaan. Contact is optioneel, en dient alleen voor de volgende stap.
+ * Demonstratie: valideert, en verstuurt en bewaart niets zolang er geen backend is. */
+const hand = Handtekenvak($('tHand'));
+$('tHandWis').addEventListener('click', () => hand.wis());
+$('fTeken').addEventListener('submit', e => {
+  e.preventDefault();
+  const v = { voornaam: $('tVoornaam').value.trim(), naam: $('tNaam').value.trim(), mail: $('tMail').value.trim(), gsm: $('tGsm').value.trim() };
+  const k = kieskringVan(tGem.value), fouten = [];
+  if (!v.voornaam || !v.naam) fouten.push('Vul je voornaam en naam in.');
+  if (!k) fouten.push('Kies je gemeente uit de lijst.');
+  if (hand.leeg()) fouten.push('Zet je handtekening in het vak.');
+  if (v.mail && !/^\S+@\S+\.\S+$/.test(v.mail)) fouten.push('Controleer je e-mailadres.');
+  if (v.gsm && !/^\+?[\d\s./()-]{9,}$/.test(v.gsm)) fouten.push('Controleer je gsm-nummer.');
+  if (fouten.some(f => f.includes('e-mail') || f.includes('gsm'))) $('tContact').open = true;
+  ademTekst($('tFout'), fouten.join(' '));
+  if (fouten.length) return;
+  const melding = $('tResultaat');
+  const tekst = TECHNIEK.backend
+    ? '<b>Bedankt.</b> Je steunbelofte is genoteerd.'
+    : `<b>Het formulier werkt.</b> In de echte versie telt je belofte mee in de kieskring ${esc(KK[k].n)}.${v.mail || v.gsm ? metMartine(' Wanneer we starten, nodigen we je uit voor de handtekening in Martine.') : ''} Nu is er niets verstuurd of bewaard.`;
+  ademWissel(melding, () => { melding.hidden = false; melding.innerHTML = tekst; });
+  $('fTeken').reset(); hand.wis(); $('tContact').open = false;
+  kkPaneel($('tPaneel'), null); ademTekst($('tGemInfo'), 'Uit je gemeente volgt je kieskring.');
+  melding.scrollIntoView({ block: 'nearest' });
+});
+/* Testgegevens: het proces tonen zonder echte persoonsgegevens. */
+$('tTest').addEventListener('click', () => {
+  Object.entries({ tVoornaam: 'Test', tNaam: 'Persoon', tGemeente: 'Leuven', tMail: 'test@voorbeeld.be' }).forEach(([id, w]) => $(id).value = w);
+  tGem.dispatchEvent(new Event('input'));
+  hand.voorbeeld();
+});
+
+/* De kaart groeit en krimpt mee met de melding en het paneel (ademKader in js/beweging.js). */
+ademKader($('belofte').querySelector('.formkaart'));
+
+/* ---------- 5. Opvolging ---------- */
+const alleItems = VEREISTEN.flatMap(g => g.items);
+let opvolgingVoor;
+function tekenOpvolging() {
+  const n = totaalGeverifieerd(), ks = actieveKK();
+  const nodig = ks.reduce((s, k) => s + drempel(k), 0);
+  $('oLead').textContent = n
+    ? `${fmt(n)} geverifieerde handtekeningen, bijgewerkt op ${datum(GEVERIFIEERD.bijgewerkt)} (${GEVERIFIEERD.bron}).`
+    : 'De verzameling van handtekeningen is nog niet gestart. Hier zie je wat ervoor nodig is en hoe ver we staan.';
+  /* Een andere verkiezing is een andere stand: cijfers, rijen en bron ademen. Een kieskring kiezen kleurt alleen de rij. */
+  const wissel = verkiezing !== opvolgingVoor;
+  opvolgingVoor = verkiezing;
+  ademInhoud($('oCijfers'), [
+    [fmt(n), 'geverifieerde handtekeningen'],
+    [`${gehaald()} / ${ks.length}`, 'kieskringen boven de drempel'],
+    [fmt(nodig), `handtekeningen nodig (${VERKIEZING_NAAM[verkiezing]})`],
+    [`${alleItems.filter(v => v.status === 'gedaan').length} / ${alleItems.length}`, 'vereisten afgerond']
+  ].map(([b, s]) => `<div><b>${esc(b)}</b><span>${esc(s)}</span></div>`).join(''));
+  $('oActueel').textContent = `Inhoud laatst nagekeken op ${nagekeken}. Wettelijke regels zoals ze golden voor ${REGELS_GELDIG_VOOR}.`;
+  tekenKaart($('oKaart'), true);
+  const volgorde = Object.keys(KK).sort((a, b) => (drempel(b) ? 1 : 0) - (drempel(a) ? 1 : 0) || drempel(b) - drempel(a) || KK[a].n.localeCompare(KK[b].n));
+  ademInhoud($('oRijen'), volgorde.map(k => ProgressIndicator({ label: KK[k].n, waarde: telling(k), doel: drempel(k), sleutel: k, gekozen: k === gekozenKK })).join(''), { stil: !wissel });
+  if (gekozenKK) {
+    const g = drempel(gekozenKK), t = telling(gekozenKK);
+    ademTekst($('oSelNaam'), KK[gekozenKK].n);
+    ademTekst($('oSelTekst'), !g ? 'Geen kieskring voor deze verkiezing.' : t >= g ? `Drempel gehaald: ${fmt(t)} van ${fmt(g)}.` : `${fmt(t)} van de ${fmt(g)} nodige handtekeningen. Nog ${fmt(g - t)} te gaan.`);
+  } else {
+    ademTekst($('oSelNaam'), 'Alle kieskringen');
+    ademTekst($('oSelTekst'), 'Kies een kieskring op de kaart of in de lijst.');
+  }
+  $('oTelNoot').innerHTML = GEVERIFIEERD.bijgewerkt
+    ? esc(`Geverifieerde steun volgens ${GEVERIFIEERD.bron}, bijgewerkt op ${datum(GEVERIFIEERD.bijgewerkt)}.`)
+    : metMartine('We tonen alleen geverifieerde handtekeningen: geteld in Martine of door de gemeente gecontroleerd. Er zijn er nog geen.');
+  /* Een verkiezing zonder lijsten (de Senaat) krijgt haar noot in plaats van drempels. */
+  const noot = $('oNoot'), tekst = VERKIEZING_NOOT[verkiezing] || '', weg = !tekst;
+  if (tekst) noot.textContent = tekst;
+  if (noot.hidden !== weg) ademWissel(noot, () => { noot.hidden = weg; });
+  ademInhoud($('oDrempelBron'), EvidenceReference(DREMPEL_BRON[verkiezing]));
+}
+const kiesKK = k => { gekozenKK = gekozenKK === k ? null : k; tekenOpvolging(); };
+$('oKaart').addEventListener('click', e => { const k = e.target.dataset?.k; if (k) kiesKK(k); });
+$('oRijen').addEventListener('click', e => { const r = e.target.closest('[data-k]'); if (r) kiesKK(r.dataset.k); });
+$('oRijen').addEventListener('keydown', e => { const r = e.target.closest('[data-k]'); if (r && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); kiesKK(r.dataset.k); } });
+$('oSeg').innerHTML = Object.entries(VERKIEZING_NAAM).map(([k, n], i) => `<button type="button" data-el="${esc(k)}" aria-pressed="${i === 0}">${esc(n)}</button>`).join('');
+alle('#kieskringen .seg button').forEach(b => b.addEventListener('click', () => {
+  verkiezing = b.dataset.el;
+  alle('#kieskringen .seg button').forEach(x => x.setAttribute('aria-pressed', x === b));
+  tekenOpvolging();
+}));
+$('oRegelsNoot').textContent = `De vereisten zoals ze golden voor ${REGELS_GELDIG_VOOR}. ${REGELS_NOOT} De status toont onze werkelijke stand.`;
+$('oSoorten').innerHTML = Object.keys(SOORTEN).map(k => `<p>${SoortLabel(k)} ${esc(SOORTEN[k].uitleg)}</p>`).join('');
+/* Vereisten: een bord met de wettelijke groepen, en daaronder wat we onszelf opleggen, met een eigen intro. */
+const eigen = VEREISTEN.find(g => g.eigen);
+$('oVereisten').innerHTML = `<div class="bord">${VEREISTEN.filter(g => g !== eigen).map(VereisteBaan).join('')}</div>
+  <section class="eigen-afspraken"><div class="kop-ic">${icoon(eigen.icoon)}<h3>${esc(eigen.titel)}</h3></div><p>${esc(eigen.intro)}</p>
+    <ul class="bordkaarten evenwichtig">${eigen.items.map(VereisteItem).join('')}</ul>
+    ${Doorgang('#werking', 'Hoe we werken')}</section>`;
+$('oFasen').innerHTML = OBSERVATORIUM.map((f, i) => `<li class="${f.nu ? 'nu' : ''}"><span class="pnr">${i + 1}</span><div><b>${esc(f.titel)}</b>${f.nu ? ' <span class="rol">Vandaag</span>' : ''}<span>${esc(f.wat)}</span>${f.link ? `<a href="${esc(f.link)}">Meer ${icoon('pijl')}</a>` : ''}</div></li>`).join('');
+$('oDeadlines').innerHTML = DEADLINES.map(d => `<li class="${d.onzeker ? 'onzeker' : ''}"><b>${esc(d.wat)}</b>${esc(d.wanneer)}${d.uitleg ? `<p class="klein">${esc(d.uitleg)}</p>` : ''}${d.bron ? '<br>' + EvidenceReference(d.bron) : ''}</li>`).join('');
+/* De stand komt uit STAND in componenten.js: vinkje = gedaan, spiraal = bezig, klokje = nog te doen. */
+$('oStandLegende').innerHTML = Object.entries(STAND).map(([s, st]) => `<span class="t-${s}">${icoon(st.icoon)}${st.label}</span>`).join('');
+$('oTransparantie').innerHTML = TRANSPARANTIE.map(g => `<section><h3>${esc(g.titel)}</h3><ul>${g.items.map(([t, s, link]) => `<li class="t-${esc(s)}">${icoon(STAND[s].icoon, STAND[s].label)}<span>${esc(t)}${link ? ` <a href="${esc(link)}">Bekijk</a>` : ''}</span></li>`).join('')}</ul></section>`).join('');
+$('oBronnen').innerHTML = BronnenPerUitgever();
+
+/* Carousel: native scroll-snap; de knoppen schuiven één kaart van de rij die ze bedienen (aria-controls). */
+document.querySelectorAll('[data-schuif]').forEach(b => b.addEventListener('click', () => {
+  const rij = $(b.getAttribute('aria-controls')), kaart = rij.firstElementChild;
+  rij.scrollBy({ left: Number(b.dataset.schuif) * (kaart ? kaart.offsetWidth + (parseFloat(getComputedStyle(rij).columnGap) || 0) : rij.clientWidth), behavior: 'smooth' });
+}));
+
+/* Schermritme: de hoogte van kop en subnavigatie als CSS-variabelen, voor .scherm en de hero. */
+new ResizeObserver(() => {
+  document.documentElement.style.setProperty('--kop', document.querySelector('.top').offsetHeight + 'px');
+  const sub = document.querySelector('.view.aan>.sub') || document.querySelector('#programma .sub');
+  if (sub.offsetHeight) document.documentElement.style.setProperty('--subnav', sub.offsetHeight + 'px');
+}).observe(document.body);
+
+/* ---------- 7. Routing ----------
+ * Een hash is een pijler (#teken), een subpagina (#visie, #thema-<id>) of een anker binnen een pagina (#principes).
+ * Zonder hash opent het onthaal (#welkom).
+ */
+function toonView(id) {
+  alle('.view').forEach(v => v.classList.toggle('aan', v.id === id));
+  const pijler = $(id).dataset.pijler;  // het onthaal hoort bij geen pijler: geen menu-item staat aan
+  alle('nav[aria-label=Hoofdmenu] a').forEach(a => a.toggleAttribute('aria-current', a.dataset.pijler === pijler));
+  if (id === 'programma') tekenHero();
+  if (id === 'opvolging') { verkiezing = document.querySelector('#oSeg [aria-pressed=true]').dataset.el; tekenOpvolging(); }
+}
+/* Binnen dezelfde pagina glijdt de site naar het doel; een andere pagina verschijnt zacht, bovenaan of bij het doel. */
+let eersteRoute = true;
+function route() {
+  const doel = $(decodeURIComponent(location.hash.slice(1))) || $('welkom');
+  const view = doel.classList.contains('view') ? doel : doel.closest('.view') || $('welkom');
+  const zelfde = !eersteRoute && view.classList.contains('aan');
+  eersteRoute = false;
+  if (!zelfde) toonView(view.id);
+  if (zelfde) glijd(doel === view ? document.body : doel);
+  else if (doel === view) scrollTo(0, 0); else doel.scrollIntoView();
+}
+addEventListener('hashchange', route);
+/* Een link naar een plek op de pagina die al open is: glijden (glijdLinks in js/beweging.js).
+ * Het adres verandert wel, en het hashchange-signaal laat route, pijlers en artikels meekiezen. */
+glijdLinks({
+  magGlijden: (doel, a) => { const view = doel.classList.contains('view') ? doel : doel.closest('.view'); return view?.classList.contains('aan') && a.hash !== location.hash; },
+  naKlik: () => dispatchEvent(new HashChangeEvent('hashchange'))
+});
+blijfAfwisselen();  // papier en zacht wisselen af per view (js/basis.js), ook na elke nieuwe of verborgen band
+route();
+/* Subnavigatie: toont rustig in welke sectie je bent (Hier in js/beweging.js). Na route(), zodat de meetlijn de subnavigatie meetelt. */
+alle('nav.sub').forEach(nav => Hier(nav.querySelectorAll('a[href^="#"]')));
+}

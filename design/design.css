@@ -1,0 +1,109 @@
+/*
+ * Staging: eerst in design/, dan op de site. Bouwt op css/site.css en verandert niets aan onze identiteit:
+ * dezelfde kleuren, dezelfde letters, dezelfde kleurovergang en spiraal. Wat erbij komt, zijn de lessen:
+ * lichtere titels, haarlijnen, genummerde deuren, een vaste inhoudskolom en een zachte overgang.
+ * Gedocumenteerd in design/stijl.html.
+ */
+/* Het ademtempo: uitademen duurt langer dan inademen (2 : 3). Gebruikt door overgangen en door het glijden in ontwerp.js. */
+/* --kruis staat sinds stap 5 in css/site.css. */
+/* Het ademtempo (--adem, --inademen, --uitademen) en de doorgang staan sinds stap 4 in css/site.css. */
+/* De tekst- en titelschaal staat sinds stap 1 in css/site.css. */
+/* De afronding spreekt zachter: titels op de maat van de naam in de kop. */
+.ontwerp .o-dank h2,.ontwerp .slot h2{font:700 1.25rem/1.3 var(--kopletter);margin-bottom:var(--s3)}
+.ontwerp code{font:0.8125rem ui-monospace,Menlo,monospace;background:var(--zacht);padding:2px 0.375rem;border-radius:0.375rem}
+
+/* Kop: die van de site, met één weg terug. */
+.o-terug{margin-left:auto;display:flex;align-items:center;gap:0.4375rem;text-decoration:none;padding:0.625rem 0.75rem;border-radius:0.625rem;font-weight:500;min-height:2.75rem}
+.o-terug:hover{background:var(--zacht)}.o-terug .ic{width:1rem;height:1rem;transform:scaleX(-1)}
+
+/* Hero: de kleurovergang van de partij, met de spiraal van dertien als stille achtergrond. */
+/* Adaptief: op elk scherm dezelfde verhouding. De tekst is een gecentreerde kolom van hooguit 36rem en nooit breder
+ * dan 58% van het venster; de spiraal vult de ruimte die rechts overblijft en raakt de tekst op geen enkele breedte. */
+.o-hero{--kolom:min(36rem,58vw)}
+.o-hero .wrap{max-width:68.75rem}
+.o-hero .wrap>*{max-width:var(--kolom)}
+.o-spiraal{position:absolute;right:-4vw;top:50%;transform:translateY(-50%);width:clamp(10rem,calc((100vw - var(--kolom)) / 2 - 2vw),37.5rem);filter:brightness(0) invert(1);opacity:.06;pointer-events:none}
+@container pagina (max-width:51.25rem){.o-hero .wrap>*{max-width:none}.o-spiraal{width:70vw;right:-20vw;opacity:.04}}
+.o-smal{max-width:47.5rem}
+
+/* Bovenschrift: klein, in onze groene tekstkleur, met de abrikozen kern van het beeldmerk als punt. */
+/* Het bovenschrift (.boven) staat sinds stap 3 in css/site.css. */
+.o-nr{font:600 0.8125rem var(--kopletter);color:var(--kleur-tekst);font-variant-numeric:tabular-nums}
+
+/* Portaal: een vaste inhoudskolom van 11.5rem, genummerde secties ernaast. */
+.o-portaal{display:grid;grid-template-columns:11.5rem minmax(0,1fr);gap:var(--s5);max-width:68.75rem}
+@container pagina (max-width:51.25rem){.o-portaal{grid-template-columns:minmax(0,1fr)}.o-inhoud{display:none}}
+.o-inhoud{position:sticky;top:5.5625rem;align-self:start}
+.o-inhoud ol{list-style:none;margin:0;padding:0;display:grid;gap:2px}
+.o-inhoud a{display:flex;gap:var(--s2);font-size:0.875rem;color:var(--mute);text-decoration:none;padding:0.25rem 0;transition:color var(--uitademen) var(--adem)}.o-inhoud a:hover{color:var(--ink)}
+/* De sectie die je passeert, kleurt rustig mee: inademen bij aankomst, uitademen bij vertrek. */
+.o-inhoud a.hier{color:var(--ink);transition-duration:var(--inademen)}
+.o-sectie{padding-bottom:var(--s5);max-width:47.5rem;scroll-margin-top:5.5625rem}
+.o-sectie h2{display:flex;align-items:baseline;gap:var(--s2)}
+
+/* Deuren: genummerde rijen die elk naar een eigen pagina leiden. Een kaart, want je kunt erop klikken. */
+.o-telling{display:flex;align-items:center;gap:var(--s2);font:600 0.75rem var(--kopletter);letter-spacing:.1em;text-transform:uppercase;color:var(--mute);margin:var(--s4) 0 var(--s2)}
+.o-telling::before,.o-telling::after{content:"";flex:1;height:1px;background:var(--lijn)}
+.o-deuren{list-style:none;margin:0;padding:0;display:grid;gap:var(--s1)}
+.o-deuren a{display:grid;grid-template-columns:2.125rem minmax(0,1fr) 1rem;gap:var(--s1);align-items:center;padding:var(--s2) var(--s3) var(--s2) var(--s2);background:var(--kaart);border:1px solid var(--lijn);border-radius:0.875rem;text-decoration:none;transition:border-color .3s}
+.o-deuren a:hover{border-color:var(--kleur-tekst)}
+.o-deuren b{font:600 1.0625rem/1.35 var(--kopletter);margin-right:var(--s1)}.o-deuren a>span:nth-child(2)>span:last-child{display:block;font-size:0.875rem;color:var(--mute)}
+.o-deuren .ic{width:0.9375rem;height:0.9375rem;color:var(--kleur-tekst);transform:rotate(-45deg)}
+.o-status{display:inline-block;vertical-align:middle;font-size:0.75rem;font-weight:500;padding:1px 0.5625rem;border-radius:62.4375rem;border:1px solid var(--lijn);color:var(--mute)}
+.hero .o-status{color:#fff;border-color:rgb(255 255 255/.4)}
+.o-status.nieuw{color:var(--blauw-tekst)}.o-status.beter{color:var(--accent-tekst)}
+.o-slot{font-size:0.875rem;color:var(--mute);margin-top:var(--s4)}
+
+/* Gevouwen lijst (gedraging Groeien): per item naam en kern onder een haarlijn; de verdieping klapt open.
+ * Elke uitklapper ademt via de algemene regel voor details in css/site.css; hier staat alleen de vorm. */
+.o-vouwlijst{border-bottom:1px solid var(--lijn)}
+.o-vouwlijst details{border-top:1px solid var(--lijn)}
+.o-vouwlijst summary{padding-block:var(--s2);min-height:2.75rem;box-sizing:border-box}
+.o-vouwlijst summary b{font:600 1.0625rem/1.35 var(--kopletter);margin-right:var(--s1)}
+.o-vouwlijst summary>span:last-child{display:block;text-indent:0;font-size:0.875rem;color:var(--mute)}
+.o-verdieping{display:grid;gap:var(--s2);padding:0 0 var(--s3) 1.125rem}
+.o-verdieping>p,.o-verdieping>dl{margin:0}.o-verdieping .doorgang.links{margin-top:0}
+
+/* Deur: een zacht vlak bovenaan, dan het item rustig van boven naar onder. */
+.o-deurkop{padding-block:var(--s5) var(--s4)}.o-deurkop .lead{color:var(--mute)}
+.o-veld{margin-top:var(--s4)}.o-veld:first-child{margin-top:0}.o-veld h2{font-size:1.375rem}
+.o-paren{margin:0}.o-paren dt{font-weight:600}.o-paren dd{margin:2px 0 var(--s2);color:var(--mute)}
+.o-verwijzingen{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:var(--s1)}.o-verwijzingen .chip{text-decoration:none}
+.o-proef{display:flex;flex-wrap:wrap;gap:var(--s1);align-items:center;margin:0 0 var(--s4);padding:var(--s3);background:var(--zacht);border-radius:0.875rem}
+.o-proef .seg{margin:0}
+.o-buren{display:flex;justify-content:space-between;gap:var(--s3);margin-top:var(--s5);padding-top:var(--s3);border-top:1px solid var(--lijn)}
+.o-buren a{display:grid;text-decoration:none;font:600 1.0625rem var(--kopletter)}.o-buren a.volgende{text-align:right}
+.o-buren small{font:500 0.75rem Inter,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--mute)}
+
+/* Stijlpagina: stalen. */
+.o-stalen{display:grid;grid-template-columns:repeat(auto-fill,minmax(8.75rem,1fr));gap:var(--s2);margin:var(--s3) 0}
+.o-staal{display:grid;gap:0.25rem;font-size:0.8125rem}.o-staal i{height:3.4375rem;border-radius:0.75rem;border:1px solid var(--lijn)}.o-staal span{color:var(--mute)}
+.o-type{display:grid;gap:var(--s3);margin:var(--s3) 0;padding:var(--s3) 0;border-block:1px solid var(--lijn)}
+.o-type p{margin:0}.o-type small{display:block;font-size:0.75rem;color:var(--mute);margin-bottom:2px}
+.o-type .t1{font:700 2.75rem/1.1 var(--kopletter);letter-spacing:-.01em}.o-type .t2{font:600 1.625rem/1.2 var(--kopletter)}.o-type .boven{margin:0}
+.o-lijst{padding-left:1.1em;display:grid;gap:var(--s1)}.o-lijst li::marker{color:var(--accent-tekst)}
+.o-tweeluik{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,17.5rem),1fr));gap:var(--s4);margin-top:var(--s3)}
+.o-tweeluik h3{font-size:1.125rem}
+
+/* Dank: drie kolommen leestekst onder een haarlijn, met lichte links. */
+/* Dank: de eerste stap naar het einde. Een zachte tint tussen het licht van de pagina en het donker van het slot. */
+.o-dank{background:var(--zacht)}
+/* Evenwichtig verdeeld: vier naast elkaar op een breed scherm, twee en twee op een kleiner. */
+.o-dank .drie{grid-template-columns:repeat(2,minmax(0,1fr))}
+@container pagina (min-width:75rem){.o-dank .drie{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@container pagina (max-width:40rem){.o-dank .drie{grid-template-columns:minmax(0,1fr)}}
+.o-dankbaar{border-top:1px solid var(--lijn);padding-top:var(--s3)}
+.o-dankbaar>.ic{width:1.625rem;height:1.625rem;color:var(--kleur-tekst);margin-bottom:var(--s1)}
+.o-dankbaar h3{font-size:1.1875rem}.o-dankbaar p{color:var(--mute)}
+.o-danklinks{display:flex;flex-wrap:wrap;align-items:center;gap:var(--s1) var(--s3);margin:0}
+.o-danklinks a{color:var(--kleur-tekst);font-weight:500;text-underline-offset:0.1875rem;display:inline-flex;align-items:center;min-height:2rem}
+.o-danklinks .ic{width:1.375rem;height:1.375rem;transition:color var(--uitademen) var(--adem)}.o-danklinks a:hover .ic{color:var(--ink);transition-duration:var(--teug-vlug)}
+
+/* Ademen: wat verschijnt, komt zacht; niets springt. */
+#inhoud{animation:verschijn var(--verschijn) var(--adem) both}  /* keyframe en tempo uit css/site.css */
+
+/* Constellatie op vier formaten (design/constellatie.html). */
+.o-formaten{display:flex;flex-wrap:wrap;gap:var(--s4);align-items:flex-start;margin-top:var(--s3)}
+.o-formaat{margin:0;display:grid;gap:var(--s1)}
+.o-formaatvlak{border-radius:var(--r);padding:var(--s3);max-width:100%}
+.o-formaat figcaption{font-size:0.875rem;color:var(--mute)}.o-formaat figcaption b{color:var(--ink)}
